@@ -1,0 +1,4 @@
+# 本插件不引入任何第三方依赖。
+# 用到的 av / Pillow / numpy / torch 都是 ComfyUI 自带环境里已有的包。
+# 如果 ComfyUI 环境缺少 PyAV（极少见，视频相关节点都会依赖它），再单独安装：
+#   pip install av --index-url https://mirrors.aliyun.com/pypi/simple/

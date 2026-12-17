@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>H3 生成条件节点示意</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1000px; height: 560px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.055) 1px, transparent 1px) 0 0/22px 22px,
+      #171717;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    color: #d8d8d8;
+  }
+  .stage { position: relative; width: 1000px; height: 560px; }
+
+  .node {
+    position: absolute;
+    background: #232323;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 9px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    overflow: hidden;
+  }
+  .titlebar {
+    height: 36px; display: flex; align-items: center; gap: 7px;
+    padding: 0 10px; background: linear-gradient(#303030, #2a2a2a);
+    border-bottom: 1px solid rgba(0,0,0,.55);
+    font-size: 12px; font-weight: 600; color: #eee;
+  }
+  .titlebar .dot0 { width: 8px; height: 8px; border-radius: 50%; background: #777; }
+  .titlebar .tag-mini {
+    margin-left: auto; font-size: 9.5px; color: #8d8d8d;
+    border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 1px 6px;
+  }
+
+  /* ---------- 左侧素材库缩略节点 ---------- */
+  .lib { left: 38px; top: 148px; width: 292px; }
+  .lib .body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .lib-head { display: flex; align-items: center; gap: 7px; }
+  .lib-brand { font-size: 12.5px; font-weight: 700; color: #f0f0f0; }
+  .mode-chip {
+    margin-left: auto; font-size: 9.5px; color: #b9d4f5;
+    background: rgba(74,144,226,.14); border: 1px solid rgba(74,144,226,.38);
+    border-radius: 999px; padding: 1px 6px;
+  }
+  .lib-sec {
+    border: 1px solid rgba(255,255,255,.07);
+    background: rgba(255,255,255,.025);
+    border-radius: 7px; padding: 6px 7px;
+  }
+  .lib-sec-h { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #a9a9a9; }
+  .lib-sec-h b { font-size: 10.5px; color: #d5d5d5; font-weight: 600; }
+  .lib-sec-h em { font-style: normal; margin-left: auto; color: #6f6f6f; font-size: 9.5px; }
+  .mini-row { display: flex; gap: 4px; margin-top: 4px; align-items: center; }
+  .mini-thumb {
+    width: 34px; height: 27px; border-radius: 4px; border: 1px solid rgba(255,255,255,.10);
+    background: linear-gradient(145deg, #6a4c93, #2b1a42);
+  }
+  .mini-thumb.b { background: linear-gradient(145deg, #2a3b60, #101725); }
+  .mini-thumb.c { background: linear-gradient(145deg, #6b3b2c, #1c1210); }
+  .mini-thumb.d { background: linear-gradient(145deg, #1d4a5c, #0c1a21); }
+  .mini-card {
+    flex: 1; height: 25px; border-radius: 4px; border: 1px solid rgba(255,255,255,.09);
+    background: rgba(255,255,255,.035); display: flex; align-items: center;
+    gap: 5px; padding: 0 6px; font-size: 9px; color: #999;
+  }
+  .mini-card i { font-style: normal; font-size: 11px; }
+  .mini-card .blue { margin-left: auto; color: #6ca9e8; }
+  .lib-out {
+    display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+    margin-top: 2px; font-size: 10px; color: #d9c27a;
+  }
+  .lib-out .outdot {
+    width: 9px; height: 9px; border-radius: 50%; background: #ffd54f;
+    box-shadow: 0 0 0 2px rgba(255,213,79,.18);
+  }
+
+  /* ---------- 右侧 H3 条件节点 ---------- */
+  .h3 { left: 548px; top: 56px; width: 414px; }
+  .h3 .body { padding: 9px 10px 10px; }
+  .io { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .io-col { display: flex; flex-direction: column; gap: 3px; }
+  .io-title { font-size: 9px; color: #666; letter-spacing: .08em; margin: 1px 0 3px; }
+  .slot { display: flex; align-items: center; gap: 6px; height: 21px; font-size: 11px; color: #c9c9c9; }
+  .slot.in { margin-left: 0; padding-left: 1px; }
+  .slot.in .dot { margin-left: 0; }
+  .slot.out { justify-content: flex-end; margin-right: 0; padding-right: 1px; }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px;
+    border: 1px solid rgba(0,0,0,.4);
+  }
+  .dot.clip { background: #b39ddb; }
+  .dot.vae { background: #7ed6a5; }
+  .dot.audio { background: #66bb6a; }
+  .dot.media { background: #ffd54f; box-shadow: 0 0 0 2px rgba(255,213,79,.18); }
+  .dot.cond { background: #ffb74d; }
+  .dot.latent { background: #f48fb1; }
+  .dot.string { background: #80cbc4; }
+  .slot .opt { font-size: 8.5px; color: #777; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; padding: 0 3px; }
+  .slot .connected { color: #e8cf83; }
+  .divider { height: 1px; background: rgba(255,255,255,.07); margin: 8px 0; }
+
+  .widgets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .w { display: flex; flex-direction: column; gap: 2px; }
+  .w label { font-size: 9.5px; color: #8a8a8a; }
+  .w .box {
+    height: 24px; border-radius: 5px; border: 1px solid rgba(128,128,128,.35);
+    background: rgba(128,128,128,.13); display: flex; align-items: center;
+    padding: 0 7px; font-size: 10.5px; color: #d0d0d0;
+  }
+  .w .box .unit { margin-left: auto; color: #777; font-size: 9px; }
+  .w .box.combo::after { content: "▾"; margin-left: auto; color: #888; font-size: 9px; }
+
+  .status {
+    margin-top: 8px; border-radius: 7px; padding: 7px 8px;
+    background: rgba(255,213,79,.055); border: 1px solid rgba(255,213,79,.16);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .status-top { display: flex; align-items: center; gap: 6px; }
+  .status-mode {
+    font-size: 9.5px; color: #f0d98d; background: rgba(255,213,79,.12);
+    border: 1px solid rgba(255,213,79,.28); border-radius: 999px; padding: 1px 6px;
+  }
+  .status-note { font-size: 9px; color: #777; }
+  .status-line { font-size: 10px; color: #a9a9a9; display: flex; gap: 8px; flex-wrap: wrap; }
+  .status-line b { color: #d8c78d; font-weight: 600; }
+
+  .prompt-preview {
+    margin-top: 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.025); padding: 7px 8px;
+  }
+  .prompt-preview .ph { font-size: 9px; color: #777; margin-bottom: 4px; display: flex; }
+  .prompt-preview .ph span { margin-left: auto; color: #5f5f5f; }
+  .prompt-text {
+    font: 10px/1.55 ui-monospace, Consolas, "Microsoft YaHei", monospace;
+    color: #b9b9b9;
+  }
+  .prompt-text .m { color: #7fb7f0; white-space: nowrap; }
+
+  .link-label {
+    position: absolute; left: 348px; top: 278px; width: 190px;
+    text-align: center; font-size: 9.5px; color: #b9a466;
+  }
+  .link-label span { color: #6e6e6e; display: block; font-size: 9px; margin-top: 2px; }
+  svg.wire { position: absolute; left: 0; top: 0; width: 1000px; height: 760px; pointer-events: none; }
+  .footnote {
+    position: absolute; left: 548px; bottom: 18px; width: 414px;
+    font-size: 9.5px; color: #6f6f6f; line-height: 1.6;
+  }
+  .footnote b { color: #9c9c9c; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- 连线 -->
+  <svg class="wire">
+    <path d="M 330 432 C 410 432, 470 215, 557 215"
+          fill="none" stroke="#ffd54f" stroke-width="2" opacity=".85"/>
+    <path d="M 330 432 C 410 432, 470 215, 557 215"
+          fill="none" stroke="#ffd54f" stroke-width="7" opacity=".10"/>
+  </svg>
+  <div class="link-label">素材库（PIXLION_MEDIA）<span>一根线 · 不拆三个输出</span></div>
+
+  <!-- 左侧：素材库缩略节点 -->
+  <div class="node lib">
+    <div class="titlebar">
+      <span class="dot0"></span>
+      <span>🦁 素材库</span>
+      <span class="tag-mini">媒体框</span>
+    </div>
+    <div class="body">
+      <div class="lib-head">
+        <span class="lib-brand">素材库</span>
+        <span class="mode-chip">参考生视频</span>
+      </div>
+
+      <div class="lib-sec">
+        <div class="lib-sec-h"><b>🖼 图片</b><em>4 / 9</em></div>
+        <div class="mini-row">
+          <span class="mini-thumb"></span><span class="mini-thumb b"></span>
+          <span class="mini-thumb c"></span><span class="mini-thumb d"></span>
+          <span class="mini-card"><i>＋</i></span>
+        </div>
+      </div>
+
+      <div class="lib-sec">
+        <div class="lib-sec-h"><b>🎵 音频</b><em>1 / 3</em></div>
+        <div class="mini-row">
+          <span class="mini-card"><i>🎵</i> voice_01.wav <span class="blue">@音频2</span></span>
+        </div>
+      </div>
+
+      <div class="lib-sec">
+        <div class="lib-sec-h"><b>🎬 视频</b><em>1 / 3</em></div>
+        <div class="mini-row">
+          <span class="mini-card"><i>🎬</i> walk.mp4 <span class="blue">@视频1</span></span>
+        </div>
+      </div>
+
+      <div class="lib-out"><span>素材库</span><i class="outdot"></i></div>
+    </div>
+  </div>
+
+  <!-- 右侧：H3 条件节点 -->
+  <div class="node h3">
+    <div class="titlebar">
+      <span class="dot0"></span>
+      <span>🦁 H3 生成条件（吃素材库）</span>
+      <span class="tag-mini">条件</span>
+    </div>
+    <div class="body">
+      <div class="io">
+        <div class="io-col">
+          <div class="io-title">输入</div>
+          <div class="slot in"><i class="dot clip"></i>clip</div>
+          <div class="slot in"><i class="dot vae"></i>vae <span class="opt">可选</span></div>
+          <div class="slot in"><i class="dot audio"></i>audio_vae <span class="opt">可选</span></div>
+          <div class="slot in"><i class="dot media"></i><span class="connected">素材库</span> <span class="opt">可选</span></div>
+        </div>
+        <div class="io-col">
+          <div class="io-title" style="text-align:right">输出</div>
+          <div class="slot out"><span>正向条件</span><i class="dot cond"></i></div>
+          <div class="slot out"><span>音视频潜空间</span><i class="dot latent"></i></div>
+          <div class="slot out"><span>编译提示词</span><i class="dot string"></i></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="widgets">
+        <div class="w"><label>width</label><div class="box">1344</div></div>
+        <div class="w"><label>height</label><div class="box">768</div></div>
+        <div class="w"><label>length</label><div class="box">124 <span class="unit">帧 @24fps</span></div></div>
+        <div class="w"><label>ref_image_size</label><div class="box combo">match</div></div>
+      </div>
+
+      <div class="status">
+        <div class="status-top">
+          <span class="status-mode">模式：参考生视频</span>
+          <span class="status-note">由素材库决定 · 节点只读</span>
+        </div>
+        <div class="status-line">
+          <span>素材 <b>4 图 · 1 音频 · 1 视频</b></span>
+          <span>编号 <b>@图1-4 · @视频1 · @音频2</b></span>
+        </div>
+      </div>
+
+      <div class="prompt-preview">
+        <div class="ph">编译提示词 <span>输出预览</span></div>
+        <div class="prompt-text">
+          参考 <span class="m">&lt;Picture 1&gt;</span> 的女孩在 <span class="m">&lt;Picture 2&gt;</span> 的房间里走动，动作参考 <span class="m">&lt;Video 1&gt;</span>，环境声用 <span class="m">&lt;Audio 1&gt;</span>，音色用 <span class="m">&lt;Audio 2&gt;</span>。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <b>接线：</b>素材库只有一个输出，H3 条件只有一个「素材库」输入；模式、素材数量、编号都随素材库一起进来，不额外拉线。
+  </div>
+</div>
+</body>
+</html>

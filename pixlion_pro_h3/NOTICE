@@ -1,0 +1,71 @@
+ComfyUI-FeiHou-Easy-H3
+Copyright (c) 2026 FeiHou
+
+MODIFIED WORK / 来源声明
+
+This project is a modified work derived from:
+  ComfyUI-MiniMaxH3-Easy
+  https://github.com/nkxx188/ComfyUI-MiniMaxH3-Easy
+  Original author: nkxx188
+
+The upstream project is published under the MIT License. This repository
+retains the upstream MIT License and its original copyright notice in:
+  LICENSES/MIT-ComfyUI-MiniMaxH3-Easy.txt
+
+API-service configuration, model discovery, and prompt-optimization portions
+also borrow from:
+  ComfyUI-Prompt-Assistant
+  https://github.com/yawiii/ComfyUI-Prompt-Assistant
+  Original author: yawiii
+
+That project is published under the GNU General Public License, version 3.
+Because this repository contains adapted portions of that project, this
+repository as a whole is distributed under GNU GPL v3; see LICENSE.
+
+The optional local Transformers/GGUF prompt-optimizer adapter is a modified
+integration of:
+  Goohai-MiniMax-H3_Integration
+  https://github.com/goohai/Goohai-MiniMax-H3_Integration
+  Original author: goohai
+
+That project is published under GNU GPL-3.0-or-later. Easy H3 keeps the
+adapter optional and preserves its upstream attribution; see LICENSE.
+
+The optional "Complete low-VRAM streamed blocks" implementation is derived
+from:
+  ComfyUI-MAINodes / vram_lab.py
+  https://github.com/matlowai/ComfyUI-MAINodes
+  Copyright (C) 2026 MATLOWAI
+
+That code is retained in
+  third_party/mainodes_h3_streamed_blocks.py
+and is distributed under GNU GPL-3.0-or-later. Its full license text is kept
+in LICENSES/GPL-3.0-or-later-ComfyUI-MAINodes.txt. Easy H3 changes only its
+integration, workflow controls, and documentation; the vendored module keeps
+its source attribution and GPL SPDX identifier.
+
+The Dual Sample nodes' dual-clock Euler sampler, learned 3D latent resizer
+(network, latent statistics, geometry) and Semantic Bridge adapter are adapted
+from:
+  comfyui-minimax-h3-audio-T8
+  Copyright (C) 2026 MiniMax H3 Audio T8 contributors
+That code is retained in
+  third_party/h3_dual_clock.py
+  third_party/h3_learned_upscale.py
+  third_party/h3_semantic_bridge.py
+  third_party/h3_semantic_bridge_trans.py
+  third_party/h3_semantic_bridge_mlp.py
+and is distributed under GNU GPL-3.0-or-later; its license text is kept in
+LICENSES/GPL-3.0-or-later-comfyui-minimax-h3-audio.txt. Easy H3 changes only
+module layout, imports, user-visible names and the node integration.
+
+This repository does not claim authorship of the upstream project's original
+implementation, including its MiniMax H3 workflow design, media/reference
+editor concepts, or other upstream code retained here. Changes made by FeiHou
+include the embedded fixed media gallery, FeiHou-specific LoRA stack and
+loader integration, the settings-based prompt optimizer, service/model
+selection, runtime prompt optimization, prompt preview wiring, and associated
+documentation/workflow changes.
+
+When redistributing this project or substantial portions of it, retain the
+LICENSE and this NOTICE file.

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+prompt_optimizer.json
+.prompt_optimizer.*
+SYNC_TARGETS.json
+AGENTS.md
+.DS_Store
+/test/
+/tests/
+/production_pack_access.json
+*.pyc

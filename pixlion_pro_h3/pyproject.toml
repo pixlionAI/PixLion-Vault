@@ -1,0 +1,7 @@
+[project]
+name = "pixlion-pro-h3"
+description = "ComfyUI PixLion Vault / H3：H3 工作流专用节点包（素材库 + llama 智能对话 + H3 主链节点，随 PixLion Vault 发布）"
+version = "2.0.0"
+
+[project.urls]
+Repository = "https://github.com/pixlionAI/PixLion-Vault"

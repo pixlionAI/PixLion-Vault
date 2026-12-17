@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>媒体框三行布局示意</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 900px; height: 780px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.055) 1px, transparent 1px) 0 0/22px 22px,
+      #171717;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    color: #d8d8d8;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 48px 0 0;
+  }
+  .node {
+    width: 790px; border-radius: 10px; overflow: hidden;
+    background: #232323;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 22px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.3);
+  }
+  .titlebar {
+    height: 42px; display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; background: linear-gradient(#303030, #2a2a2a);
+    border-bottom: 1px solid rgba(0,0,0,.55);
+    font-size: 13px; font-weight: 600; color: #eee;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #777; }
+  .titlebar .spacer { flex: 1; }
+  .out { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 11.5px; color: #bbb; }
+  .out i { width: 8px; height: 8px; border-radius: 50%; background: #5ac36a; display: inline-block; }
+  .out i.blue { background: #4a90e2; }
+  .panel { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .brand { font-size: 13.5px; font-weight: 700; color: #f0f0f0; }
+  .count { font-size: 11.5px; color: #8d8d8d; }
+  .hint { margin-left: auto; font-size: 11px; color: #777; }
+  .opts {
+    display: flex; align-items: center; gap: 16px; font-size: 11.5px; color: #8a8a8a;
+    padding: 2px 1px 0;
+  }
+  .opts label { display: flex; align-items: center; gap: 6px; }
+  .opts input[type=number] {
+    width: 64px; background: rgba(128,128,128,.14); color: #ddd;
+    border: 1px solid rgba(128,128,128,.28); border-radius: 5px;
+    padding: 2px 5px; font: inherit;
+  }
+  .opts input[type=checkbox] { accent-color: #4a90e2; }
+
+  .section {
+    border: 1px solid rgba(255,255,255,.07);
+    background: rgba(255,255,255,.025);
+    border-radius: 9px;
+    padding: 8px 9px 9px;
+  }
+  .section + .section { margin-top: 0; }
+  .sec-head { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+  .sec-title { font-size: 12px; font-weight: 700; color: #ddd; }
+  .sec-count { font-size: 10.5px; color: #777; font-variant-numeric: tabular-nums; }
+  .sec-desc { font-size: 10.5px; color: #6f6f6f; }
+  .add {
+    margin-left: auto; font-size: 11px; color: #b9d4f5;
+    border: 1px solid rgba(74,144,226,.42);
+    background: rgba(74,144,226,.10);
+    border-radius: 6px; padding: 2px 8px; cursor: default;
+  }
+  .row { display: flex; gap: 8px; overflow: hidden; }
+  .strip { display: flex; gap: 8px; overflow: hidden; }
+
+  .img-card { width: 102px; flex: 0 0 102px; }
+  .img-thumb {
+    position: relative; width: 102px; height: 82px; border-radius: 7px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.10);
+    background: linear-gradient(135deg, #6a4c93, #2d1b45);
+  }
+  .img-thumb .art {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,.48), transparent 26%),
+      radial-gradient(circle at 68% 45%, rgba(255,180,120,.55), transparent 38%),
+      linear-gradient(150deg, #7d5aa6 0%, #3b2358 58%, #1d142c 100%);
+  }
+  .img-thumb .art.b {
+    background:
+      radial-gradient(circle at 40% 30%, rgba(255,255,255,.35), transparent 22%),
+      radial-gradient(circle at 65% 62%, rgba(255,120,180,.48), transparent 36%),
+      linear-gradient(160deg, #2a3b60 0%, #1d2b47 52%, #101725 100%);
+  }
+  .img-thumb .art.c {
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255,230,180,.55), transparent 24%),
+      radial-gradient(circle at 72% 58%, rgba(255,150,80,.42), transparent 34%),
+      linear-gradient(145deg, #6b3b2c 0%, #3e231e 55%, #1c1210 100%);
+  }
+  .img-thumb .art.d {
+    background:
+      radial-gradient(circle at 38% 35%, rgba(200,240,255,.45), transparent 26%),
+      radial-gradient(circle at 70% 66%, rgba(80,190,255,.40), transparent 38%),
+      linear-gradient(155deg, #1d4a5c 0%, #14303d 58%, #0c1a21 100%);
+  }
+  .tag {
+    position: absolute; left: 4px; top: 4px;
+    font: 10px/1.2 ui-monospace, Consolas, monospace;
+    color: #cfe6ff; background: rgba(10,20,32,.78);
+    border: 1px solid rgba(120,190,255,.32);
+    border-radius: 999px; padding: 1px 5px;
+  }
+  .del {
+    position: absolute; right: 4px; top: 4px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: rgba(20,20,20,.78); color: #ddd;
+    font-size: 11px; line-height: 15px; text-align: center;
+    border: 1px solid rgba(255,255,255,.16);
+  }
+  .name {
+    margin-top: 3px; font-size: 10px; color: #a9a9a9;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .add-tile {
+    flex: 0 0 76px; width: 76px; height: 82px; border-radius: 7px;
+    border: 1px dashed rgba(255,255,255,.18);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; color: #777; font-size: 10.5px; background: rgba(255,255,255,.015);
+  }
+  .add-tile b { font-size: 17px; font-weight: 400; color: #8f8f8f; line-height: 1; }
+
+  .vid-card, .aud-card {
+    flex: 0 0 auto; display: flex; gap: 8px; align-items: center;
+    border: 1px solid rgba(255,255,255,.09); border-radius: 8px;
+    background: rgba(255,255,255,.035); padding: 6px;
+  }
+  .vid-card { width: 296px; }
+  .vid-thumb {
+    position: relative; width: 116px; height: 66px; border-radius: 6px; overflow: hidden;
+    background: linear-gradient(135deg, #5a2b24, #22100d); flex: 0 0 116px;
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  .vid-thumb .art {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,210,160,.45), transparent 30%),
+      radial-gradient(circle at 66% 60%, rgba(255,100,60,.35), transparent 42%),
+      linear-gradient(150deg, #7b3a2c 0%, #3a1a15 55%, #180b09 100%);
+  }
+  .vid-meta { min-width: 0; flex: 1; }
+  .vid-title, .aud-title {
+    font-size: 10.5px; color: #cfcfcf; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sub { margin-top: 3px; font-size: 10px; color: #7f7f7f; display: flex; gap: 6px; flex-wrap: wrap; }
+  .sub .blue { color: #6ca9e8; }
+  .tiny-ops { display: flex; gap: 4px; margin-top: 5px; }
+  .tiny-ops span {
+    font-size: 10px; padding: 1px 6px; border-radius: 5px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #aaa;
+  }
+  .aud-card { width: 300px; }
+  .aud-icon {
+    width: 38px; height: 38px; border-radius: 8px; flex: 0 0 38px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(74,144,226,.14); border: 1px solid rgba(74,144,226,.24);
+    font-size: 18px;
+  }
+  .empty {
+    height: 64px; flex: 1; border: 1px dashed rgba(255,255,255,.14);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    color: #6d6d6d; font-size: 10.5px; background: rgba(255,255,255,.012);
+  }
+  .prompt { border-top: 1px solid rgba(255,255,255,.08); padding-top: 9px; }
+  .prompt-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .prompt-head b { font-size: 12px; color: #e5e5e5; }
+  .prompt-head span { font-size: 10.5px; color: #777; }
+  .ta {
+    min-height: 82px; border-radius: 8px; padding: 8px 9px;
+    border: 1px solid rgba(128,128,128,.38);
+    background: rgba(128,128,128,.13);
+    font: 11.5px/1.65 ui-monospace, Consolas, "Microsoft YaHei", monospace;
+    color: #cfcfcf;
+  }
+  .ta .m { color: #7fb7f0; background: rgba(74,144,226,.12); border-radius: 3px; padding: 0 2px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+  .chip {
+    font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    border: 1px solid rgba(74,144,226,.38); background: rgba(74,144,226,.09);
+    color: #8fc2f2;
+  }
+  .chip em { font-style: normal; color: #777; margin-left: 3px; }
+  .note {
+    position: absolute; right: 58px; top: 96px; width: 196px;
+    border-left: 2px solid #4a90e2; padding-left: 10px;
+    color: #9fb6cc; font-size: 11.5px; line-height: 1.65;
+  }
+  .note b { color: #cfe3f7; }
+  .note span { display: block; color: #7f8b98; font-size: 10.5px; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="node">
+    <div class="titlebar">
+      <span class="dot"></span>
+      <span>🦁 媒体框（上传 / 裁剪 / @素材）</span>
+      <span class="spacer"></span>
+      <span class="out">素材库 <i></i></span>
+      <span class="out">提示词 <i class="blue"></i></span>
+    </div>
+    <div class="panel">
+      <div class="head">
+        <span class="brand">🦁 素材库</span>
+        <span class="count">4 图 · 1 音频 · 1 视频</span>
+        <span class="hint">三分区 · 每区独立横向滚动</span>
+      </div>
+
+      <div class="opts">
+        <label>长边上限 <input type="number" value="1280"></label>
+        <label><input type="checkbox"> 追加素材清单</label>
+      </div>
+
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title">🖼 图片</span>
+          <span class="sec-count">4 / 9</span>
+          <span class="sec-desc">jpg · png · webp</span>
+          <span class="add">＋ 图片</span>
+        </div>
+        <div class="row">
+          <div class="img-card">
+            <div class="img-thumb"><span class="art"></span><span class="tag">@图1</span><span class="del">×</span></div>
+            <div class="name">8e2c880e...thumb.jpg</div>
+          </div>
+          <div class="img-card">
+            <div class="img-thumb"><span class="art b"></span><span class="tag">@图2</span><span class="del">×</span></div>
+            <div class="name">ComfyUI_00001_lrzyk.png</div>
+          </div>
+          <div class="img-card">
+            <div class="img-thumb"><span class="art c"></span><span class="tag">@图3</span><span class="del">×</span></div>
+            <div class="name">ComfyUI_00001_rzqer.png</div>
+          </div>
+          <div class="img-card">
+            <div class="img-thumb"><span class="art d"></span><span class="tag">@图4</span><span class="del">×</span></div>
+            <div class="name">ComfyUI_00001_xdudd.png</div>
+          </div>
+          <div class="add-tile"><b>＋</b><span>添加图片</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title">🎵 音频</span>
+          <span class="sec-count">1 / 3</span>
+          <span class="sec-desc">wav · mp3 · m4a</span>
+          <span class="add">＋ 音频</span>
+        </div>
+        <div class="row">
+          <div class="aud-card">
+            <div class="aud-icon">🎵</div>
+            <div class="vid-meta">
+              <div class="aud-title">voice_01.wav</div>
+              <div class="sub"><span>3.00s</span><span class="blue">用 1.50s</span><span>@音频2</span></div>
+              <div class="tiny-ops"><span>✂ 裁剪</span><span>×</span></div>
+            </div>
+          </div>
+          <div class="empty">拖入音频，或点右上角「＋ 音频」</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title">🎬 视频</span>
+          <span class="sec-count">1 / 3</span>
+          <span class="sec-desc">mp4 · mov · mkv</span>
+          <span class="add">＋ 视频</span>
+        </div>
+        <div class="row">
+          <div class="vid-card">
+            <div class="vid-thumb"><span class="art"></span><span class="tag">@视频1</span></div>
+            <div class="vid-meta">
+              <div class="vid-title">MiniMax_H3_00001_pitpc.mp4</div>
+              <div class="sub"><span>4.02s</span><span class="blue">用 2.00s</span><span>有音轨</span></div>
+              <div class="tiny-ops"><span>✂ 裁剪</span><span>原声开</span><span>×</span></div>
+            </div>
+          </div>
+          <div class="empty">拖入视频，或点右上角「＋ 视频」</div>
+        </div>
+      </div>
+
+      <div class="prompt">
+        <div class="prompt-head">
+          <b>提示词</b>
+          <span>输入 @ 引用素材，例如「参考 @图1 的女孩，用 @音频1 的音色」</span>
+        </div>
+        <div class="ta">参考 <span class="m">@图1</span> 的女孩在 <span class="m">@图2</span> 的房间里走动，动作参考 <span class="m">@视频1</span>，环境声用 <span class="m">@视频1原声</span>，音色用 <span class="m">@音频2</span>。</div>
+        <div class="chips">
+          <span class="chip">@图1 <em>&lt;Picture 1&gt;</em></span>
+          <span class="chip">@图2 <em>&lt;Picture 2&gt;</em></span>
+          <span class="chip">@视频1 <em>&lt;Video 1&gt;</em></span>
+          <span class="chip">@视频1原声 <em>&lt;Audio 1&gt;</em></span>
+          <span class="chip">@音频2 <em>&lt;Audio 2&gt;</em></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

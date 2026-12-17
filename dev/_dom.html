@@ -1,0 +1,3192 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<title>SELFCHECK {"menuItems":7,"menuThumbs":6,"firstTag":"@图1","promptGrew":100,"promptBack":true,"boxPromptHidden":true,"boxNote":"提示词用「🦁 提示词」","roleTags":4,"roleAuto":0,"panelGrew":386,"panelBack":true,"minH":554}</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.055) 1px, transparent 1px) 0 0/22px 22px,
+      #171717;
+    color:#d8d8d8; font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    padding:24px 0 26px 24px;
+  }
+  .stage { display:flex; gap:26px; align-items:flex-start; }
+  .col { display:flex; flex-direction:column; gap:6px; }
+  .cap { font-size:11.5px; color:#7f8b98; padding-left:3px; }
+  .cap b { color:#cfe3f7; }
+  .node { border-radius:9px; background:#232323;
+    border:1px solid rgba(255,255,255,.1); box-shadow:0 18px 50px rgba(0,0,0,.55); }
+  .tbar { height:34px; display:flex; align-items:center; gap:7px; padding:0 10px;
+    background:linear-gradient(#303030,#2a2a2a); border-bottom:1px solid rgba(0,0,0,.55);
+    border-radius:9px 9px 0 0;
+    font-size:12px; font-weight:600; color:#eee; }
+  .tbar .dot { width:8px; height:8px; border-radius:50%; background:#777; }
+  .tbar .sp { flex:1; }
+  .tbar .out { display:flex; align-items:center; gap:4px; font-size:10.5px; color:#bbb; font-weight:500; }
+  .tbar .out i { width:7px; height:7px; border-radius:50%; background:#5ac36a; display:inline-block; }
+  .tbar .out i.b { background:#4a90e2; }
+  .host { border-radius:0 0 9px 9px; overflow:hidden; }
+  /* 状态对照行：这里的角标要参与正常排版，不能绝对定位 */
+  .legend { display:flex; align-items:center; gap:9px; margin-top:20px; padding-left:3px; }
+  .legend .cap { padding:0; }
+  .legend .pl-role { position:static; }
+</style>
+<style id="pixlion-media-loader-style">
+  .pl-root { display:flex; flex-direction:column; gap:7px; height:100%; padding:8px; box-sizing:border-box;
+    color:var(--fg-color,#222); font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden;
+    background:rgba(128,128,128,.07); border-radius:8px; }
+  .pl-root * { box-sizing:border-box; }
+  /* 作者样式里的 display 会盖掉 UA 的 [hidden]{display:none}，
+     .pl-prompt 写了 display:flex 之后 hidden 属性就失效了，这里必须显式兜一层 */
+  .pl-root [hidden] { display:none !important; }
+  .pl-root button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid rgba(128,128,128,.45);
+    background:rgba(128,128,128,.10); color:inherit; padding:2px 8px; transition:background .12s; }
+  .pl-root button:hover { background:rgba(128,128,128,.22); }
+  .pl-root button:disabled { opacity:.5; cursor:default; }
+
+  /* 顶栏 */
+  .pl-head { display:flex; align-items:center; gap:7px; }
+  .pl-brand { font-weight:700; font-size:13px; }
+  .pl-count { color:#888; font-size:11.5px; margin-left:auto; }
+
+  /* 模式切换 */
+  .pl-modebar { display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:7px;
+    border:1px solid rgba(128,128,128,.26); background:rgba(128,128,128,.06); }
+  .pl-seg { display:flex; gap:2px; padding:2px; border-radius:6px; background:rgba(128,128,128,.18); }
+  .pl-seg button { border:none; background:transparent; padding:2px 10px; border-radius:5px;
+    font-size:11.5px; color:#999; white-space:nowrap; }
+  .pl-seg button:hover { background:rgba(128,128,128,.16); }
+  .pl-seg button.on { background:#3b6fa8; color:#f2f8ff; font-weight:600; }
+  .pl-backend { margin-left:auto; font:10px/1.3 ui-monospace,Consolas,monospace; color:#8a8a8a;
+    background:rgba(128,128,128,.12); border-radius:4px; padding:1px 5px; white-space:nowrap; }
+
+  .pl-msg { font-size:11.5px; padding:3px 7px; border-radius:6px; display:none; }
+  .pl-msg.show { display:block; }
+  .pl-msg.err { background:rgba(220,60,60,.16); color:#c0392b; }
+  .pl-msg.ok { background:rgba(40,160,90,.16); color:#1e8449; }
+
+  .pl-opts { display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:11.5px; color:#8a8a8a; }
+  .pl-opts label { display:flex; align-items:center; gap:5px; }
+  .pl-edge { width:64px; background:rgba(128,128,128,.14); color:inherit;
+    border:1px solid rgba(128,128,128,.28); border-radius:5px; padding:1px 4px; font-size:11.5px; }
+
+  /* 三个分区 */
+  /* min-height 不能是 0：提示词框被拖高时会先把分区压没，看着像素材全没了 */
+  .pl-sections { flex:1 1 auto; min-height:84px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; }
+  .pl-sec { flex:1 0 auto; border:1px solid rgba(128,128,128,.24); border-radius:8px; padding:5px 6px 6px;
+    background:rgba(128,128,128,.05); transition:opacity .15s, border-color .15s; }
+  .pl-sec.off { background:rgba(128,128,128,.02); border-color:rgba(128,128,128,.14); }
+  .pl-sec.dragover { border-color:#4a90e2; background:rgba(74,144,226,.10); }
+  .pl-sec-head { display:flex; align-items:center; gap:6px; margin-bottom:5px; min-height:18px; line-height:1.5; }
+  .pl-sec-title { font-size:11.5px; font-weight:700; }
+  .pl-sec.off .pl-sec-title { color:#8a8a8a; }
+  .pl-sec-count { font-size:10.5px; color:#8a8a8a; font-variant-numeric:tabular-nums; }
+  .pl-sec-desc { font-size:10px; color:#999; }
+  .pl-sec-note { font-size:10px; color:#c9873a; margin-left:2px; }
+  /* 三个「＋」按钮按素材类型上色：图片橙 #FF6600 / 音频蒂芙尼蓝 #0ABAB5 / 视频紫 #7B61FF。
+     颜色只定义在分区上（--kind），按钮引用它 —— 想换色改下面三行就够，不用碰按钮。
+     选择器必须写成 .pl-sec .pl-add（0,2,0），只写 .pl-add（0,1,0）会被 .pl-root button（0,1,1）盖掉。 */
+  .pl-sec { --kind:rgba(128,128,128,1); }
+  .pl-sec[data-kind=image] { --kind:#FF6600; }
+  .pl-sec[data-kind=audio] { --kind:#0ABAB5; }
+  .pl-sec[data-kind=video] { --kind:#7B61FF; }
+  .pl-add { margin-left:auto; font-size:11px; font-weight:600; }
+  .pl-sec .pl-add { color:var(--kind);
+    color:color-mix(in srgb, var(--kind) 74%, var(--fg-color,#d8d8d8));
+    background:color-mix(in srgb, var(--kind) 22%, transparent);
+    border:1px solid color-mix(in srgb, var(--kind) 62%, rgba(128,128,128,.4)); }
+  .pl-sec .pl-add:hover { background:color-mix(in srgb, var(--kind) 38%, transparent);
+    border-color:var(--kind); }
+  .pl-sec .pl-add:active { background:color-mix(in srgb, var(--kind) 54%, transparent); }
+  .pl-sec.off .pl-add { opacity:.45; }
+  .pl-off-tag { margin-left:auto; font-size:10px; color:#8a8a8a;
+    border:1px solid rgba(128,128,128,.24); border-radius:5px; padding:1px 6px; }
+
+  .pl-sec-body { display:flex; gap:6px; }
+  /* 图片区用 grid 而不是 flex-wrap：卡片宽度跟着面板宽度走（节点拉宽 → 缩略图跟着变大），
+     min(25%,150px) 保证任何宽度下都是 4~6 列，不会出现一堆 92px 的小卡贴在左边 */
+  .pl-sec-body[data-kind=image] { display:grid; gap:6px; align-content:start;
+    grid-template-columns:repeat(auto-fill, minmax(min(25%, 150px), 1fr)); }
+  .pl-sec-body[data-kind=image] > .pl-empty-sm { grid-column:1 / -1; }
+  .pl-sec-body[data-kind=audio], .pl-sec-body[data-kind=video] { flex-direction:column; }
+  /* 空态框跟着分区一起长，节点拉高时不会缩成顶端一条 */
+  .pl-sec-body > .pl-empty-sm { flex:1 1 auto; display:flex; align-items:center; justify-content:center; }
+  .pl-sec.off .pl-sec-body { opacity:.34; pointer-events:none; filter:grayscale(.6); }
+
+  .pl-empty-sm { width:100%; padding:9px 8px; text-align:center; font-size:10.5px; color:#999;
+    border:1px dashed rgba(128,128,128,.34); border-radius:7px; background:rgba(128,128,128,.03); }
+
+  /* 图片缩略卡：宽度由 grid 单元格决定（随面板变），高度用 aspect-ratio 跟着走 */
+  .pl-img { width:auto; min-width:0; cursor:pointer; }
+  .pl-img.dim { opacity:.4; }
+  .pl-img-thumb { position:relative; width:100%; aspect-ratio:4 / 3; border-radius:6px; overflow:hidden;
+    background:rgba(0,0,0,.3); border:1px solid rgba(128,128,128,.28); }
+  .pl-img-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pl-img-thumb .pl-ph { display:flex; align-items:center; justify-content:center; height:100%; font-size:19px; }
+  /* @图N：挪到左下角，把左上角让给「首帧 / 尾帧」。深底浅字 + 细描边，压在照片上也认得出。
+     Consolas 排在 ui-monospace 前面：小字号下 @ 的圈更容易看清，等宽变量字体糊成一团。 */
+  .pl-badge { position:absolute; left:4px; bottom:4px; font:600 11px/1.3 Consolas,ui-monospace,monospace;
+    color:#eaf3ff; background:rgba(8,16,26,.84); border:1px solid rgba(120,160,200,.34);
+    border-radius:5px; padding:2px 5px; letter-spacing:0; }
+  .pl-del { position:absolute; right:3px; top:3px; width:15px; height:15px; line-height:13px; text-align:center;
+    border-radius:50%; font-size:11px; color:#eee; background:rgba(20,20,20,.7);
+    border:1px solid rgba(255,255,255,.2); cursor:pointer; }
+  .pl-del:hover { background:rgba(190,50,50,.85); }
+  /* 首帧 / 尾帧：左上角实心药丸，深色字压亮底。以前是底部半透明深条 + 浅字，
+     底和字都往背景靠，放大字号也还是糊的。图生模式下点一下循环 无 → 首帧 → 尾帧 → 无。 */
+  .pl-role { position:absolute; left:4px; top:4px; display:inline-block;
+    font:600 11px/1.25 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    letter-spacing:.4px; padding:3px 7px; border-radius:5px; cursor:pointer; white-space:nowrap;
+    color:#0c1a12; background:#4AEC85; box-shadow:0 1px 3px rgba(0,0,0,.45); }
+  .pl-role:hover { filter:brightness(1.12); }
+  .pl-role.last { color:#20160a; background:#DE942D; }
+  /* auto = 没手工指定、按顺序自动挑的：只描边不填实，和「已指定」差一档才看得出谁是你选的 */
+  .pl-role.auto { color:#8ff0b6; background:rgba(10,26,18,.72); box-shadow:none;
+    border:1px solid rgba(74,236,133,.75); padding:2px 6px; }
+  .pl-role.auto.last { color:#f0c48a; background:rgba(28,20,8,.72); border-color:rgba(222,148,45,.8); }
+  /* none = 这张没参与首尾帧。素材库常有十几张，常态必须极淡，不然全是噪音 */
+  .pl-role.none { color:rgba(210,225,240,.6); background:rgba(10,18,28,.55); box-shadow:none;
+    font-weight:500; border:1px solid rgba(140,165,190,.3); padding:2px 6px; }
+  /* 常态只留一个「＋」，悬停才展开「首/尾」——十几张图每张都挂三个字会盖掉半张缩略图 */
+  .pl-role.none i { font-style:normal; display:none; }
+  .pl-img:hover .pl-role.none { color:#e6f0fa; background:rgba(20,32,46,.92);
+    border-color:rgba(150,180,210,.62); }
+  .pl-img:hover .pl-role.none i { display:inline; margin-left:1px; }
+  .pl-sec.off .pl-role { cursor:default; }
+  .pl-img-name { margin-top:2px; font-size:9.5px; color:#999; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* 音频 / 视频卡 */
+  .pl-card { display:grid; grid-template-columns:56px 1fr auto; gap:8px; align-items:center;
+    padding:5px; border-radius:7px; background:rgba(128,128,128,.09); border:1px solid transparent; }
+  .pl-card:hover { border-color:rgba(128,128,128,.35); }
+  .pl-thumb { width:56px; height:42px; border-radius:5px; overflow:hidden; background:rgba(0,0,0,.28);
+    display:flex; align-items:center; justify-content:center; position:relative; flex:0 0 56px; }
+  .pl-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pl-thumb .pl-ph { font-size:17px; }
+  .pl-info { min-width:0; }
+  .pl-name { font-weight:600; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-sub { font-size:10.5px; color:#8a8a8a; display:flex; gap:6px; flex-wrap:wrap; }
+  .pl-tag { font-family:ui-monospace,Consolas,monospace; color:#2f7ad6; }
+  .pl-ops { display:flex; gap:4px; }
+  .pl-ops button { padding:1px 6px; font-size:11px; }
+  .pl-trim { grid-column:1/-1; display:flex; flex-direction:column; gap:6px; padding:5px 2px 2px; }
+  .pl-railwrap { position:relative; height:22px; }
+  .pl-rail { position:absolute; left:0; right:0; top:9px; height:4px; border-radius:3px; background:rgba(128,128,128,.35); }
+  .pl-fill { position:absolute; top:9px; height:4px; border-radius:3px; background:#4a90e2; }
+  .pl-railwrap input[type=range] { position:absolute; left:0; width:100%; top:2px; height:18px;
+    -webkit-appearance:none; appearance:none; background:transparent; pointer-events:none; margin:0; }
+  .pl-railwrap input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; pointer-events:auto;
+    width:13px; height:13px; border-radius:50%; background:#fff; border:2px solid #4a90e2; cursor:ew-resize;
+    box-shadow:0 1px 3px rgba(0,0,0,.35); }
+  .pl-railwrap input[type=range]::-moz-range-thumb { pointer-events:auto; width:11px; height:11px;
+    border-radius:50%; background:#fff; border:2px solid #4a90e2; cursor:ew-resize; }
+  .pl-nums { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; color:#8a8a8a; }
+  .pl-nums input[type=number] { width:62px; font:inherit; padding:1px 4px; border-radius:4px;
+    border:1px solid rgba(128,128,128,.45); background:rgba(128,128,128,.14); color:inherit; }
+  .pl-len { color:#4a90e2; font-weight:600; }
+  .pl-keep { display:flex; align-items:flex-start; gap:5px; font-size:11px; color:#8a8a8a;
+    white-space:normal; line-height:1.45; min-width:0; }
+  .pl-keep input { margin-top:2px; flex:0 0 auto; }
+  .pl-quick { display:flex; gap:5px; }
+  .pl-quick button { font-size:10.5px; padding:1px 7px; }
+
+  /* 提示词 */
+  .pl-prompt { flex:0 0 auto; display:flex; flex-direction:column; gap:5px; }
+  .pl-prompt-head { display:flex; align-items:center; gap:8px; font-weight:700; font-size:12px; min-height:17px; }
+  .pl-prompt-head > span:first-child { flex:0 0 auto; white-space:nowrap; }
+  .pl-tip { flex:1 1 auto; min-width:0; font-weight:400; font-size:10.5px; color:#999;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-ext { flex:0 0 auto; font-weight:400; font-size:10px; color:#c9873a; white-space:nowrap;
+    border:1px solid rgba(200,150,60,.42); background:rgba(200,150,60,.12);
+    border-radius:5px; padding:0 6px; }
+  .pl-wrap { position:relative; }
+  /* 原生 resize 只有右下角那一小块把手，太难抓，改成整条底边可拖（见 .pl-grip） */
+  .pl-ta { display:block; width:100%; min-height:56px; max-height:520px; resize:none; overflow:auto;
+    padding:6px 8px; border-radius:7px;
+    border:1px solid rgba(128,128,128,.45); background:rgba(128,128,128,.14); color:inherit;
+    font:12px/1.55 ui-monospace,Consolas,"Courier New",monospace; outline:none; }
+  .pl-ta:focus { border-color:#4a90e2; box-shadow:0 0 0 2px rgba(74,144,226,.18); }
+  .pl-ta[readonly] { cursor:default; border-style:dashed; opacity:.85; }
+  .pl-ta[readonly]:focus { border-color:rgba(128,128,128,.45); box-shadow:none; }
+  /* 整条底边的拖拽把手：命中区 11px，够好抓，视觉上只是一条细线 */
+  .pl-grip { height:11px; margin-top:-3px; cursor:ns-resize; display:flex; align-items:center;
+    justify-content:center; touch-action:none; }
+  .pl-grip::before { content:""; width:44px; height:3px; border-radius:2px;
+    background:rgba(128,128,128,.45); transition:background .12s, width .12s; }
+  .pl-grip:hover::before, .pl-grip.on::before { background:#4a90e2; width:64px; }
+  .pl-at { position:absolute; left:6px; right:6px; bottom:calc(100% + 4px); max-height:180px; overflow:auto;
+    background:var(--comfy-menu-bg,var(--bg-color,#fff)); border:1px solid rgba(128,128,128,.5); border-radius:7px;
+    box-shadow:0 8px 24px rgba(0,0,0,.28); z-index:60; padding:3px; }
+  .pl-at-item { display:flex; gap:8px; align-items:center; padding:4px 7px; border-radius:5px; cursor:pointer; }
+  .pl-at-item.active, .pl-at-item:hover { background:rgba(74,144,226,.2); }
+  .pl-at-item b { font-family:ui-monospace,Consolas,monospace; color:#2f7ad6; font-weight:700; }
+  .pl-at-item span { font-size:11px; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-chips { display:flex; gap:5px; flex-wrap:wrap; }
+  .pl-chip { font-size:10.5px; padding:1px 7px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(74,144,226,.5); background:rgba(74,144,226,.12); color:#2f7ad6; }
+  .pl-chip em { font-style:normal; color:#888; margin-left:4px; }
+  .pl-chip:hover { background:rgba(74,144,226,.26); }
+  .pl-chip.plain { border-color:rgba(200,150,60,.5); background:rgba(200,150,60,.12); color:#b5842f; }
+  .pl-out { font-size:10.5px; color:#8a8a8a; max-height:46px; overflow:auto; white-space:pre-wrap;
+    border-left:2px solid rgba(74,144,226,.5); padding-left:7px; }
+  /* 提示词拆出去之后，这里只留一句去向提示；旧工作流带内联提示词时变成橙色提醒 */
+  .pl-note { flex:0 0 auto; font-size:10.5px; line-height:1.5; color:#8a8a8a; }
+  .pl-note.warn { color:#c9873a; }
+  </style><style id="pixlion-prompt-style">
+  .pp-root { display:flex; flex-direction:column; gap:7px; height:100%; padding:8px; box-sizing:border-box;
+    color:var(--fg-color,#222); font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden;
+    background:rgba(128,128,128,.07); border-radius:8px; }
+  .pp-root * { box-sizing:border-box; }
+  /* 作者样式里的 display 会盖掉 UA 的 [hidden]{display:none}，显式兜一层 */
+  .pp-root [hidden], .pp-at[hidden] { display:none !important; }
+  .pp-root button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid rgba(128,128,128,.45);
+    background:rgba(128,128,128,.10); color:inherit; padding:2px 8px; }
+  .pp-root button:hover { background:rgba(128,128,128,.22); }
+
+  /* 顶栏 */
+  .pp-head { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+  .pp-brand { font-weight:700; font-size:13px; white-space:nowrap; }
+  .pp-src { margin-left:auto; font-size:10.5px; color:#8a8a8a; white-space:nowrap;
+    background:rgba(128,128,128,.12); border-radius:5px; padding:1px 6px; }
+  .pp-src.bad { color:#c9873a; border:1px solid rgba(200,150,60,.42); background:rgba(200,150,60,.12); }
+  .pp-src em { font-style:normal; color:#3ee0d5; font-family:ui-monospace,Consolas,monospace; }
+
+  /* 文本框：边框放在 .pp-wrap 上，这样「引用胶囊」能待在框里面（和用户看到的参考节点一致） */
+  .pp-wrap { position:relative; flex:0 0 auto; display:flex; flex-direction:column; overflow:hidden;
+    border:1px solid rgba(128,128,128,.45); border-radius:8px; background:rgba(128,128,128,.14); }
+  .pp-wrap:focus-within { border-color:#4a90e2; box-shadow:0 0 0 2px rgba(74,144,226,.18); }
+  .pp-ta { display:block; width:100%; height:140px; min-height:140px;
+    max-height:720px; resize:none; overflow:auto; padding:7px 9px;
+    border:none; background:transparent; color:inherit; outline:none;
+    font:12.5px/1.6 ui-monospace,Consolas,"Courier New",monospace; }
+  .pp-ta::placeholder { color:#8a8a8a; }
+  .pp-grip { height:11px; margin-top:-3px; cursor:ns-resize; display:flex; align-items:center;
+    justify-content:center; touch-action:none; flex:0 0 auto; }
+  .pp-grip::before { content:""; width:44px; height:3px; border-radius:2px;
+    background:rgba(128,128,128,.45); transition:background .12s, width .12s; }
+  .pp-grip:hover::before, .pp-grip.on::before { background:#4a90e2; width:64px; }
+
+  /* @ 菜单
+     挂在 body 上而不是节点里：菜单要浮在文本框外面，留在节点里会被节点边界裁掉。
+     坐标按文本框的 rect 现算，下面放不下就翻到上方。 */
+  .pp-at { position:fixed; z-index:9999; max-height:320px; overflow:auto;
+    background:var(--comfy-menu-bg,var(--bg-color,#fff)); border:1px solid rgba(128,128,128,.5);
+    border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,.34); padding:4px;
+    box-sizing:border-box; font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .pp-at * { box-sizing:border-box; }
+  .pp-at-item { display:flex; gap:8px; align-items:center; padding:4px 6px; border-radius:6px; cursor:pointer; }
+  .pp-at-item.active, .pp-at-item:hover { background:rgba(74,144,226,.2); }
+  .pp-thumb { flex:0 0 auto; width:48px; height:34px; border-radius:5px; overflow:hidden; position:relative;
+    background:rgba(0,0,0,.34); border:1px solid rgba(128,128,128,.3); display:flex;
+    align-items:center; justify-content:center; font-size:15px; }
+  .pp-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pp-thumb i { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-style:normal; font-size:10px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); }
+  .pp-at-text { min-width:0; display:flex; flex-direction:column; gap:1px; line-height:1.35; }
+  .pp-at-line { display:flex; align-items:center; gap:6px; min-width:0; }
+  .pp-at-line b { font-family:ui-monospace,Consolas,monospace; color:#3ee0d5; font-size:11.5px; }
+  .pp-at-line code { font-family:ui-monospace,Consolas,monospace; font-size:10px; color:#8a8a8a; }
+  .pp-at-name { font-size:10.5px; color:#8a8a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pp-at-empty { padding:9px; font-size:11px; color:#8a8a8a; text-align:center; line-height:1.5; }
+
+  /* 框内的引用胶囊：缩略图 + @图N + 标签。
+     文字用青绿（#0ABAB5 系），和素材库那边「音频」按钮同一套色，图片/视频/音频靠缩略图区分。
+     纯 textarea 改不了单个词的颜色，所以引用信息用「胶囊」承载，不用给文字上色。 */
+  .pp-chips { display:flex; gap:5px; flex-wrap:wrap; padding:6px 7px; border-bottom:1px solid rgba(128,128,128,.18);
+    background:rgba(128,128,128,.06); }
+  .pp-chips:empty { display:none; }
+  .pp-chip { display:inline-flex; align-items:center; gap:5px; font-size:10.5px; line-height:1;
+    padding:2px 8px 2px 3px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(10,186,181,.55); background:rgba(10,186,181,.13); }
+  .pp-chip-th { flex:0 0 auto; width:17px; height:17px; border-radius:4px; overflow:hidden;
+    background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; font-size:10px; }
+  .pp-chip-th img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pp-chip b { font-family:ui-monospace,Consolas,monospace; font-weight:600; color:#3ee0d5; }
+  .pp-chip em { font-style:normal; color:#7f9a99; }
+  .pp-chip:hover { background:rgba(10,186,181,.28); border-color:rgba(10,186,181,.9); }
+
+  /* 底部：编译预览 + 选项 */
+  .pp-foot { display:flex; align-items:center; gap:10px; flex:0 0 auto; font-size:11px; color:#8a8a8a; }
+  .pp-foot label { display:flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  .pp-count { margin-left:auto; white-space:nowrap; }
+  .pp-out { flex:0 0 auto; font-size:10.5px; color:#8a8a8a; max-height:64px; overflow:auto;
+    white-space:pre-wrap; border-left:2px solid rgba(74,144,226,.5); padding-left:7px; }
+  .pp-out b { color:#2f7ad6; font-weight:600; }
+  </style></head>
+<body>
+  <div class="stage">
+    <div class="col">
+      <div class="cap"><b>素材库 · 参考生视频</b>　提示词区已拆到独立节点</div>
+      <div class="node" style="width:500px">
+        <div class="tbar"><span class="dot"></span><span>🦁 素材库（上传 / 裁剪）</span>
+          <span class="sp"></span><span class="out">素材库 <i></i></span><span class="out">提示词 <i class="b"></i></span></div>
+        <div class="host" id="host-ref" style="height:500px"><div class="pl-root" style="width: 100%; height: 500px;">
+      <div class="pl-head">
+        <span class="pl-brand">🦁 素材库</span>
+        <span class="pl-count">4 图 · 1 音频 · 1 视频</span>
+      </div>
+      <div class="pl-modebar">
+        <div class="pl-seg">
+          <button type="button" data-mode="image">图生 / 首尾帧</button><button type="button" data-mode="reference" class="on">参考生视频</button>
+        </div>
+        <span class="pl-backend">→ MiniMaxH3ReferenceToVideo</span>
+      </div>
+      <div class="pl-msg"></div>
+      <div class="pl-opts">
+        <label title="视频缩放后长边的最大像素，越大越清晰也越占显存">长边上限
+          <input type="number" class="pl-edge" min="256" max="4096" step="64" value="1280"></label>
+        <label class="pl-keep" title="把这份素材清单追加到提示词末尾，便于模型对齐编号">
+          <input type="checkbox" class="pl-legend"> 追加素材清单</label>
+      </div>
+      <div class="pl-sections">
+        
+          <section class="pl-sec" data-kind="image">
+            <header class="pl-sec-head">
+              <span class="pl-sec-title">🖼 图片</span>
+              <span class="pl-sec-count">4 / 9</span>
+              <span class="pl-sec-desc">jpg · png · webp</span>
+              <span class="pl-sec-note"></span>
+            <button type="button" class="pl-add">＋ 图片</button></header>
+            <div class="pl-sec-body" data-kind="image"><div class="pl-img" data-id="i1" title="8e2c880e_camera_01.png
+1024×1024
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(213%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(268%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2258%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        <span class="pl-badge">@图1</span>
+        <span class="pl-del" title="移除">×</span>
+        
+      </div>
+      <div class="pl-img-name">8e2c880e_camera_01.png</div></div><div class="pl-img" data-id="i2" title="ComfyUI_00001_lrzyk.png
+832×1216
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(334%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(29%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2294%22%20cy%3D%2259%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        <span class="pl-badge">@图2</span>
+        <span class="pl-del" title="移除">×</span>
+        
+      </div>
+      <div class="pl-img-name">ComfyUI_00001_lrzyk.png</div></div><div class="pl-img" data-id="i3" title="ComfyUI_00001_rzqer.png
+1344×768
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(95%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(150%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2265%22%20cy%3D%2260%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        <span class="pl-badge">@图3</span>
+        <span class="pl-del" title="移除">×</span>
+        
+      </div>
+      <div class="pl-img-name">ComfyUI_00001_rzqer.png</div></div><div class="pl-img" data-id="i4" title="ComfyUI_00001_xdudd.png
+1024×1024
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(216%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(271%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2246%22%20cy%3D%2261%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        <span class="pl-badge">@图4</span>
+        <span class="pl-del" title="移除">×</span>
+        
+      </div>
+      <div class="pl-img-name">ComfyUI_00001_xdudd.png</div></div></div>
+          </section>
+          <section class="pl-sec" data-kind="audio">
+            <header class="pl-sec-head">
+              <span class="pl-sec-title">🎵 音频</span>
+              <span class="pl-sec-count">1 / 3</span>
+              <span class="pl-sec-desc">wav · mp3 · m4a</span>
+              <span class="pl-sec-note"></span>
+            <button type="button" class="pl-add">＋ 音频</button></header>
+            <div class="pl-sec-body" data-kind="audio"><div class="pl-card" data-id="a1">
+      <div class="pl-thumb"><div class="pl-ph">🎵</div></div>
+      <div class="pl-info">
+        <div class="pl-name" title="voice_01.wav">voice_01.wav</div>
+        <div class="pl-sub">
+          <span class="pl-tag">@音频2</span>
+          <span>共 3.00s</span><span>用 1.50s</span>
+        </div>
+      </div>
+      <div class="pl-ops">
+        <button data-act="trim" title="裁剪时长">✂ 裁剪</button>
+        <button data-act="del" title="移除">✕</button>
+      </div></div></div>
+          </section>
+          <section class="pl-sec" data-kind="video">
+            <header class="pl-sec-head">
+              <span class="pl-sec-title">🎬 视频</span>
+              <span class="pl-sec-count">1 / 3</span>
+              <span class="pl-sec-desc">mp4 · mov · mkv</span>
+              <span class="pl-sec-note"></span>
+            <button type="button" class="pl-add">＋ 视频</button></header>
+            <div class="pl-sec-body" data-kind="video"><div class="pl-card" data-id="v1">
+      <div class="pl-thumb"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(140%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(195%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2265%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy"></div>
+      <div class="pl-info">
+        <div class="pl-name" title="MiniMax_H3_00001_pitpc.mp4">MiniMax_H3_00001_pitpc.mp4</div>
+        <div class="pl-sub">
+          <span class="pl-tag">@视频1</span>
+          <span>共 4.02s</span><span>用 2.00s</span>
+        </div>
+      </div>
+      <div class="pl-ops">
+        <button data-act="trim" title="裁剪时长">✂ 裁剪</button>
+        <button data-act="del" title="移除">✕</button>
+      </div></div></div>
+          </section>
+      </div>
+      <div class="pl-note">提示词用「🦁 提示词」节点写：把本节点的 素材库 输出接到它的 media，@图1 之类才有编号。</div>
+      <div class="pl-prompt" hidden="">
+        <div class="pl-prompt-head"><span>提示词</span>
+          <span class="pl-tip">输入 @ 引用素材，如「参考 @图1 的女孩，用 @音频1 的音色」</span>
+          <span class="pl-ext" hidden="">⇠ 来自外部文本节点 · 只读</span></div>
+        <div class="pl-wrap">
+          <textarea class="pl-ta" spellcheck="false" placeholder="描述画面内容，@ 可引用上方素材……" title=""></textarea>
+          <div class="pl-at" hidden=""></div>
+        </div>
+        <div class="pl-grip" title="拖动调整提示词框高度，双击复原"></div>
+        <div class="pl-chips"><span class="pl-chip" data-insert="@图1" title="插入 @图1 → &lt;Picture 1&gt;">@图1<em>&lt;Picture 1&gt;</em></span><span class="pl-chip" data-insert="@图2" title="插入 @图2 → &lt;Picture 2&gt;">@图2<em>&lt;Picture 2&gt;</em></span><span class="pl-chip" data-insert="@图3" title="插入 @图3 → &lt;Picture 3&gt;">@图3<em>&lt;Picture 3&gt;</em></span><span class="pl-chip" data-insert="@图4" title="插入 @图4 → &lt;Picture 4&gt;">@图4<em>&lt;Picture 4&gt;</em></span><span class="pl-chip" data-insert="@音频2" title="插入 @音频2 → &lt;Audio 2&gt;">@音频2<em>&lt;Audio 2&gt;</em></span><span class="pl-chip" data-insert="@视频1" title="插入 @视频1 → &lt;Video 1&gt;">@视频1<em>&lt;Video 1&gt;</em></span><span class="pl-chip" data-insert="@视频1原声" title="插入 @视频1原声 → &lt;Audio 1&gt;">@视频1原声<em>&lt;Audio 1&gt;</em></span></div>
+        <div class="pl-out" hidden=""></div>
+      </div></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="cap"><b>素材库 · 图生 / 首尾帧</b>　音频视频置灰不删</div>
+      <div class="node" style="width:500px">
+        <div class="tbar"><span class="dot"></span><span>🦁 素材库（上传 / 裁剪）</span>
+          <span class="sp"></span><span class="out">素材库 <i></i></span><span class="out">提示词 <i class="b"></i></span></div>
+        <div class="host" id="host-img" style="height: 500px;"><div class="pl-root" style="width: 100%; height: 500px;">
+      <div class="pl-head">
+        <span class="pl-brand">🦁 素材库</span>
+        <span class="pl-count">4 图 · 1 音频 · 1 视频</span>
+      </div>
+      <div class="pl-modebar">
+        <div class="pl-seg">
+          <button type="button" data-mode="image" class="on">图生 / 首尾帧</button><button type="button" data-mode="reference">参考生视频</button>
+        </div>
+        <span class="pl-backend">→ MiniMaxH3ImageToVideo</span>
+      </div>
+      <div class="pl-msg"></div>
+      <div class="pl-opts">
+        <label title="视频缩放后长边的最大像素，越大越清晰也越占显存">长边上限
+          <input type="number" class="pl-edge" min="256" max="4096" step="64" value="1280"></label>
+        <label class="pl-keep" title="把这份素材清单追加到提示词末尾，便于模型对齐编号">
+          <input type="checkbox" class="pl-legend"> 追加素材清单</label>
+      </div>
+      <div class="pl-sections">
+        
+          <section class="pl-sec" data-kind="image">
+            <header class="pl-sec-head">
+              <span class="pl-sec-title">🖼 图片</span>
+              <span class="pl-sec-count">4 张 · 2 参与</span>
+              <span class="pl-sec-desc">jpg · png · webp</span>
+              <span class="pl-sec-note">点缩略图左上角的「首/尾」指定</span>
+            <button type="button" class="pl-add">＋ 图片</button></header>
+            <div class="pl-sec-body" data-kind="image"><div class="pl-img" data-id="i1" title="8e2c880e_camera_01.png
+1024×1024
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(213%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(268%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2258%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        <span class="pl-badge">@图1</span>
+        <span class="pl-del" title="移除">×</span>
+        <span class="pl-role" data-role="1" title="已指定首帧，点一下切换（首帧 → 尾帧 → 不参与）">首帧</span>
+      </div>
+      <div class="pl-img-name">8e2c880e_camera_01.png</div></div><div class="pl-img dim" data-id="i2" title="ComfyUI_00001_lrzyk.png
+832×1216
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(334%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(29%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2294%22%20cy%3D%2259%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        
+        <span class="pl-del" title="移除">×</span>
+        <span class="pl-role none" data-role="1" title="点一下设为首帧（再点变尾帧）">＋<i>首/尾</i></span>
+      </div>
+      <div class="pl-img-name">ComfyUI_00001_lrzyk.png</div></div><div class="pl-img" data-id="i3" title="ComfyUI_00001_rzqer.png
+1344×768
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(95%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(150%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2265%22%20cy%3D%2260%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        <span class="pl-badge">@图2</span>
+        <span class="pl-del" title="移除">×</span>
+        <span class="pl-role last" data-role="1" title="已指定尾帧，点一下切换（首帧 → 尾帧 → 不参与）">尾帧</span>
+      </div>
+      <div class="pl-img-name">ComfyUI_00001_rzqer.png</div></div><div class="pl-img dim" data-id="i4" title="ComfyUI_00001_xdudd.png
+1024×1024
+点击插入引用">
+      <div class="pl-img-thumb">
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(216%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(271%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2246%22%20cy%3D%2261%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy">
+        
+        <span class="pl-del" title="移除">×</span>
+        <span class="pl-role none" data-role="1" title="点一下设为首帧（再点变尾帧）">＋<i>首/尾</i></span>
+      </div>
+      <div class="pl-img-name">ComfyUI_00001_xdudd.png</div></div></div>
+          </section>
+          <section class="pl-sec off" data-kind="audio">
+            <header class="pl-sec-head">
+              <span class="pl-sec-title">🎵 音频</span>
+              <span class="pl-sec-count">1 / 3</span>
+              <span class="pl-sec-desc">wav · mp3 · m4a</span>
+              <span class="pl-sec-note"></span>
+            <button type="button" class="pl-add" hidden="">＋ 音频</button><span class="pl-off-tag">此模式不参与</span></header>
+            <div class="pl-sec-body" data-kind="audio"><div class="pl-card" data-id="a1">
+      <div class="pl-thumb"><div class="pl-ph">🎵</div></div>
+      <div class="pl-info">
+        <div class="pl-name" title="voice_01.wav">voice_01.wav</div>
+        <div class="pl-sub">
+          
+          <span>共 3.00s</span><span>用 1.50s</span>
+        </div>
+      </div>
+      <div class="pl-ops">
+        <button data-act="trim" title="裁剪时长">✂ 裁剪</button>
+        <button data-act="del" title="移除">✕</button>
+      </div></div></div>
+          </section>
+          <section class="pl-sec off" data-kind="video">
+            <header class="pl-sec-head">
+              <span class="pl-sec-title">🎬 视频</span>
+              <span class="pl-sec-count">1 / 3</span>
+              <span class="pl-sec-desc">mp4 · mov · mkv</span>
+              <span class="pl-sec-note"></span>
+            <button type="button" class="pl-add" hidden="">＋ 视频</button><span class="pl-off-tag">此模式不参与</span></header>
+            <div class="pl-sec-body" data-kind="video"><div class="pl-card" data-id="v1">
+      <div class="pl-thumb"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(140%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(195%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2265%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt="" loading="lazy"></div>
+      <div class="pl-info">
+        <div class="pl-name" title="MiniMax_H3_00001_pitpc.mp4">MiniMax_H3_00001_pitpc.mp4</div>
+        <div class="pl-sub">
+          
+          <span>共 4.02s</span><span>用 2.00s</span>
+        </div>
+      </div>
+      <div class="pl-ops">
+        <button data-act="trim" title="裁剪时长">✂ 裁剪</button>
+        <button data-act="del" title="移除">✕</button>
+      </div></div></div>
+          </section>
+      </div>
+      <div class="pl-note">提示词用「🦁 提示词」节点写：把本节点的 素材库 输出接到它的 media，@图1 之类才有编号。</div>
+      <div class="pl-prompt" hidden="">
+        <div class="pl-prompt-head"><span>提示词</span>
+          <span class="pl-tip">输入 @ 引用素材，如「参考 @图1 的女孩，用 @音频1 的音色」</span>
+          <span class="pl-ext" hidden="">⇠ 来自外部文本节点 · 只读</span></div>
+        <div class="pl-wrap">
+          <textarea class="pl-ta" spellcheck="false" placeholder="描述画面内容，@ 可引用上方素材……" title=""></textarea>
+          <div class="pl-at" hidden=""></div>
+        </div>
+        <div class="pl-grip" title="拖动调整提示词框高度，双击复原"></div>
+        <div class="pl-chips"><span class="pl-chip plain" data-insert="@图1" title="插入 @图1（首帧）">@图1<em>首帧</em></span><span class="pl-chip plain" data-insert="@图2" title="插入 @图2（尾帧）">@图2<em>尾帧</em></span></div>
+        <div class="pl-out" hidden=""></div>
+      </div></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="cap"><b>提示词 · @ 菜单</b>　缩略图 + 真实标签</div>
+      <div class="node" style="width:470px">
+        <div class="tbar"><span class="dot"></span><span>🦁 提示词（@素材）</span>
+          <span class="sp"></span><span class="out">提示词 <i class="b"></i></span></div>
+        <div class="host" id="host-prompt" style="height: 321px;"><div class="pp-root" style="width: 100%; height: 100%;">
+      <div class="pp-head">
+        <span class="pp-brand">🦁 提示词</span>
+        <span class="pp-src">已接素材库 <em>6</em> 个可用</span>
+      </div>
+      <div class="pp-wrap">
+        <div class="pp-chips"><span class="pp-chip" data-insert="@图1" title="8e2c880e_camera_01.png → &lt;Picture 1&gt;"><span class="pp-chip-th"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span><b>@图1</b><em>&lt;Picture 1&gt;</em></span><span class="pp-chip" data-insert="@图2" title="ComfyUI_00001_lrzyk.png → &lt;Picture 2&gt;"><span class="pp-chip-th"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span><b>@图2</b><em>&lt;Picture 2&gt;</em></span><span class="pp-chip" data-insert="@图3" title="ComfyUI_00001_rzqer.png → &lt;Picture 3&gt;"><span class="pp-chip-th"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span><b>@图3</b><em>&lt;Picture 3&gt;</em></span><span class="pp-chip" data-insert="@图4" title="ComfyUI_00001_xdudd.png → &lt;Picture 4&gt;"><span class="pp-chip-th"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span><b>@图4</b><em>&lt;Picture 4&gt;</em></span><span class="pp-chip" data-insert="@音频2" title="voice_01.wav → &lt;Audio 2&gt;"><span class="pp-chip-th">🎵</span><b>@音频2</b><em>&lt;Audio 2&gt;</em></span><span class="pp-chip" data-insert="@视频1" title="MiniMax_H3_00001_pitpc.mp4 → &lt;Video 1&gt;"><span class="pp-chip-th"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(140%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(195%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2265%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span><b>@视频1</b><em>&lt;Video 1&gt;</em></span><span class="pp-chip" data-insert="@视频1原声" title="MiniMax_H3_00001_pitpc.mp4 的原声 → &lt;Audio 1&gt;"><span class="pp-chip-th"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(140%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(195%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2265%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span><b>@视频1原声</b><em>&lt;Audio 1&gt;</em></span></div>
+        <textarea class="pp-ta" spellcheck="false" placeholder="描述画面内容；输入 @ 引用素材库里的图片 / 视频 / 音频……" style="height: 140px;"></textarea>
+        
+      </div>
+      <div class="pp-grip" title="拖动调整高度，双击复原"></div>
+      <div class="pp-out" hidden=""></div>
+      <div class="pp-foot">
+        <label title="把「标签 = 文件名」的对照表追加到提示词末尾">
+          <input type="checkbox" class="pp-legend"> 追加素材清单</label>
+        <span class="pp-count">7 个引用可用</span>
+      </div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="cap">首尾帧角标四种状态：</span>
+    <span class="pl-role">首帧</span>
+    <span class="pl-role last">尾帧</span>
+    <span class="pl-role auto">首帧</span>
+    <span class="pl-role auto last">尾帧</span>
+    <span class="pl-role none">＋<i>首/尾</i></span>
+    <span class="cap">（左二＝已指定 · 中二＝自动挑的 · 右一＝未参与，悬停展开「首/尾」）</span>
+  </div>
+
+<script>
+/* ---------------- 假 ComfyUI 环境 ---------------- */
+const extensions = [];
+
+function fakeThumb(path) {
+  const m = /[?&]file=([^&]*)/.exec(path);
+  const seed = decodeURIComponent(m ? m[1] : "") || "x";
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="135">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="hsl(${h},52%,60%)"/>
+      <stop offset="1" stop-color="hsl(${(h + 55) % 360},44%,26%)"/>
+    </linearGradient></defs>
+    <rect width="180" height="135" fill="url(#g)"/>
+    <circle cx="${40 + (h % 70)}" cy="${45 + (h % 40)}" r="26" fill="rgba(255,255,255,.30)"/>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+window.comfyAPI = {
+  app: { app: { registerExtension: (ext) => { extensions.push(ext); return ext; } } },
+  api: { api: {
+    apiURL: (path) => (path.includes("/view?") || path.includes("/thumb?") ? fakeThumb(path) : path),
+    fetchApi: async () => ({ status: 200, ok: true, json: async () => ({}) }),
+  } },
+};
+</script>
+
+<script type="module">
+/* ---------------- 真实前端代码（各自包一层 IIFE，避免同名常量冲突） ---------------- */
+(function () {
+/**
+ * PixLion 素材库 · 节点前端
+ *  - 三分区：图片 / 音频 / 视频，各自独立上传、独立滚动
+ *  - 两种模式：「图生 / 首尾帧」只用图片（0 图文生、1 图首帧、2 图首尾帧），
+ *              「参考生视频」三项素材全部按编号参与（数字人 = +1 图 +1 音频）
+ *      切换模式不删素材，只把不参与的分区置灰，切回来立刻恢复
+ *  - 视频、音频双滑块裁剪时长（0.05s 精度）
+ *  - 提示词 textarea 里输入 @ 弹出素材菜单，插入 @图1 / @视频1 / @视频1原声 / @音频1
+ *
+ * 数据全部存在原生 widget 里（mode、prompt、media_data、video_max_edge、append_legend），
+ * 因此保存 / 加载 / 复制粘贴都由 ComfyUI 自己处理，DOM 面板只是它的可视外壳。
+ */
+
+const { app } = window.comfyAPI.app;
+const { api } = window.comfyAPI.api;
+
+const NODE_CLASS = "PixLionMediaBox";
+const STYLE_ID = "pixlion-media-loader-style";
+const UI_WIDGET = "pixlion_media_ui";
+
+/* ---------------------------------------------------------------- 常量 */
+
+const MODE_IMAGE = "image";
+const MODE_REFERENCE = "reference";
+const MODE_LABELS = { image: "图生 / 首尾帧", reference: "参考生视频" };
+const MODE_ORDER = [MODE_IMAGE, MODE_REFERENCE];
+const MODE_BY_LABEL = { "图生 / 首尾帧": MODE_IMAGE, "参考生视频": MODE_REFERENCE };
+const MODE_BACKEND = {
+  image: "MiniMaxH3ImageToVideo",
+  reference: "MiniMaxH3ReferenceToVideo",
+};
+
+const KIND_LABEL = { image: "图片", video: "视频", audio: "音频" };
+const KIND_EXTS = {
+  image: ["jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff"],
+  video: ["mp4", "mov", "mkv", "webm", "avi", "m4v"],
+  audio: ["wav", "mp3", "m4a", "aac", "flac", "ogg", "opus"],
+};
+
+const SECTION_ORDER = ["image", "audio", "video"];
+const SECTION_META = {
+  image: { title: "🖼 图片", exts: "jpg · png · webp", limit: 9 },
+  audio: { title: "🎵 音频", exts: "wav · mp3 · m4a", limit: 3 },
+  video: { title: "🎬 视频", exts: "mp4 · mov · mkv", limit: 3 },
+};
+
+const MAX_KEYFRAMES = 2;
+const MAX_SECONDS = 15;
+// 提示词区已经拆到独立的「🦁 提示词」节点，这里只在上方素材区的高度上取整
+const UI_HEIGHT = 500;
+
+// 提示词框高度：0 表示用 CSS 默认值（min-height），拖过就记在 node.properties 里
+const PROMPT_H_MIN = 56;
+const PROMPT_H_MAX = 520;
+const PROMPT_H_KEY = "pixlionPromptHeight";
+
+/* ---------------------------------------------------------------- 小工具 */
+
+const getWidget = (node, name) => node.widgets?.find((w) => w.name === name);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
+const fmt = (v) => `${(Number(v) || 0).toFixed(2)}s`;
+const makeId = () => `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function kindFromName(name) {
+  const ext = String(name || "").split(".").pop().toLowerCase();
+  for (const [kind, exts] of Object.entries(KIND_EXTS)) {
+    if (exts.includes(ext)) return kind;
+  }
+  return null;
+}
+
+function mediaUrl(file) {
+  const parts = String(file || "").replace(/\\/g, "/").split("/");
+  const filename = parts.pop();
+  return api.apiURL(
+    `/view?filename=${encodeURIComponent(filename)}&subfolder=${encodeURIComponent(parts.join("/"))}&type=input`
+  );
+}
+
+function thumbUrl(item, at) {
+  const t = at ?? item.start ?? 0;
+  return api.apiURL(
+    `/pixlion/media/thumb?file=${encodeURIComponent(item.file)}&kind=${item.kind}&t=${encodeURIComponent(t.toFixed?.(2) ?? t)}`
+  );
+}
+
+/* ------------------------------------------------------------------ 样式 */
+
+function injectStyles() {
+  if (document.getElementById(STYLE_ID)) return;
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = `
+  .pl-root { display:flex; flex-direction:column; gap:7px; height:100%; padding:8px; box-sizing:border-box;
+    color:var(--fg-color,#222); font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden;
+    background:rgba(128,128,128,.07); border-radius:8px; }
+  .pl-root * { box-sizing:border-box; }
+  /* 作者样式里的 display 会盖掉 UA 的 [hidden]{display:none}，
+     .pl-prompt 写了 display:flex 之后 hidden 属性就失效了，这里必须显式兜一层 */
+  .pl-root [hidden] { display:none !important; }
+  .pl-root button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid rgba(128,128,128,.45);
+    background:rgba(128,128,128,.10); color:inherit; padding:2px 8px; transition:background .12s; }
+  .pl-root button:hover { background:rgba(128,128,128,.22); }
+  .pl-root button:disabled { opacity:.5; cursor:default; }
+
+  /* 顶栏 */
+  .pl-head { display:flex; align-items:center; gap:7px; }
+  .pl-brand { font-weight:700; font-size:13px; }
+  .pl-count { color:#888; font-size:11.5px; margin-left:auto; }
+
+  /* 模式切换 */
+  .pl-modebar { display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:7px;
+    border:1px solid rgba(128,128,128,.26); background:rgba(128,128,128,.06); }
+  .pl-seg { display:flex; gap:2px; padding:2px; border-radius:6px; background:rgba(128,128,128,.18); }
+  .pl-seg button { border:none; background:transparent; padding:2px 10px; border-radius:5px;
+    font-size:11.5px; color:#999; white-space:nowrap; }
+  .pl-seg button:hover { background:rgba(128,128,128,.16); }
+  .pl-seg button.on { background:#3b6fa8; color:#f2f8ff; font-weight:600; }
+  .pl-backend { margin-left:auto; font:10px/1.3 ui-monospace,Consolas,monospace; color:#8a8a8a;
+    background:rgba(128,128,128,.12); border-radius:4px; padding:1px 5px; white-space:nowrap; }
+
+  .pl-msg { font-size:11.5px; padding:3px 7px; border-radius:6px; display:none; }
+  .pl-msg.show { display:block; }
+  .pl-msg.err { background:rgba(220,60,60,.16); color:#c0392b; }
+  .pl-msg.ok { background:rgba(40,160,90,.16); color:#1e8449; }
+
+  .pl-opts { display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:11.5px; color:#8a8a8a; }
+  .pl-opts label { display:flex; align-items:center; gap:5px; }
+  .pl-edge { width:64px; background:rgba(128,128,128,.14); color:inherit;
+    border:1px solid rgba(128,128,128,.28); border-radius:5px; padding:1px 4px; font-size:11.5px; }
+
+  /* 三个分区 */
+  /* min-height 不能是 0：提示词框被拖高时会先把分区压没，看着像素材全没了 */
+  .pl-sections { flex:1 1 auto; min-height:84px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; }
+  .pl-sec { flex:1 0 auto; border:1px solid rgba(128,128,128,.24); border-radius:8px; padding:5px 6px 6px;
+    background:rgba(128,128,128,.05); transition:opacity .15s, border-color .15s; }
+  .pl-sec.off { background:rgba(128,128,128,.02); border-color:rgba(128,128,128,.14); }
+  .pl-sec.dragover { border-color:#4a90e2; background:rgba(74,144,226,.10); }
+  .pl-sec-head { display:flex; align-items:center; gap:6px; margin-bottom:5px; min-height:18px; line-height:1.5; }
+  .pl-sec-title { font-size:11.5px; font-weight:700; }
+  .pl-sec.off .pl-sec-title { color:#8a8a8a; }
+  .pl-sec-count { font-size:10.5px; color:#8a8a8a; font-variant-numeric:tabular-nums; }
+  .pl-sec-desc { font-size:10px; color:#999; }
+  .pl-sec-note { font-size:10px; color:#c9873a; margin-left:2px; }
+  /* 三个「＋」按钮按素材类型上色：图片橙 #FF6600 / 音频蒂芙尼蓝 #0ABAB5 / 视频紫 #7B61FF。
+     颜色只定义在分区上（--kind），按钮引用它 —— 想换色改下面三行就够，不用碰按钮。
+     选择器必须写成 .pl-sec .pl-add（0,2,0），只写 .pl-add（0,1,0）会被 .pl-root button（0,1,1）盖掉。 */
+  .pl-sec { --kind:rgba(128,128,128,1); }
+  .pl-sec[data-kind=image] { --kind:#FF6600; }
+  .pl-sec[data-kind=audio] { --kind:#0ABAB5; }
+  .pl-sec[data-kind=video] { --kind:#7B61FF; }
+  .pl-add { margin-left:auto; font-size:11px; font-weight:600; }
+  .pl-sec .pl-add { color:var(--kind);
+    color:color-mix(in srgb, var(--kind) 74%, var(--fg-color,#d8d8d8));
+    background:color-mix(in srgb, var(--kind) 22%, transparent);
+    border:1px solid color-mix(in srgb, var(--kind) 62%, rgba(128,128,128,.4)); }
+  .pl-sec .pl-add:hover { background:color-mix(in srgb, var(--kind) 38%, transparent);
+    border-color:var(--kind); }
+  .pl-sec .pl-add:active { background:color-mix(in srgb, var(--kind) 54%, transparent); }
+  .pl-sec.off .pl-add { opacity:.45; }
+  .pl-off-tag { margin-left:auto; font-size:10px; color:#8a8a8a;
+    border:1px solid rgba(128,128,128,.24); border-radius:5px; padding:1px 6px; }
+
+  .pl-sec-body { display:flex; gap:6px; }
+  /* 图片区用 grid 而不是 flex-wrap：卡片宽度跟着面板宽度走（节点拉宽 → 缩略图跟着变大），
+     min(25%,150px) 保证任何宽度下都是 4~6 列，不会出现一堆 92px 的小卡贴在左边 */
+  .pl-sec-body[data-kind=image] { display:grid; gap:6px; align-content:start;
+    grid-template-columns:repeat(auto-fill, minmax(min(25%, 150px), 1fr)); }
+  .pl-sec-body[data-kind=image] > .pl-empty-sm { grid-column:1 / -1; }
+  .pl-sec-body[data-kind=audio], .pl-sec-body[data-kind=video] { flex-direction:column; }
+  /* 空态框跟着分区一起长，节点拉高时不会缩成顶端一条 */
+  .pl-sec-body > .pl-empty-sm { flex:1 1 auto; display:flex; align-items:center; justify-content:center; }
+  .pl-sec.off .pl-sec-body { opacity:.34; pointer-events:none; filter:grayscale(.6); }
+
+  .pl-empty-sm { width:100%; padding:9px 8px; text-align:center; font-size:10.5px; color:#999;
+    border:1px dashed rgba(128,128,128,.34); border-radius:7px; background:rgba(128,128,128,.03); }
+
+  /* 图片缩略卡：宽度由 grid 单元格决定（随面板变），高度用 aspect-ratio 跟着走 */
+  .pl-img { width:auto; min-width:0; cursor:pointer; }
+  .pl-img.dim { opacity:.4; }
+  .pl-img-thumb { position:relative; width:100%; aspect-ratio:4 / 3; border-radius:6px; overflow:hidden;
+    background:rgba(0,0,0,.3); border:1px solid rgba(128,128,128,.28); }
+  .pl-img-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pl-img-thumb .pl-ph { display:flex; align-items:center; justify-content:center; height:100%; font-size:19px; }
+  /* @图N：挪到左下角，把左上角让给「首帧 / 尾帧」。深底浅字 + 细描边，压在照片上也认得出。
+     Consolas 排在 ui-monospace 前面：小字号下 @ 的圈更容易看清，等宽变量字体糊成一团。 */
+  .pl-badge { position:absolute; left:4px; bottom:4px; font:600 11px/1.3 Consolas,ui-monospace,monospace;
+    color:#eaf3ff; background:rgba(8,16,26,.84); border:1px solid rgba(120,160,200,.34);
+    border-radius:5px; padding:2px 5px; letter-spacing:0; }
+  .pl-del { position:absolute; right:3px; top:3px; width:15px; height:15px; line-height:13px; text-align:center;
+    border-radius:50%; font-size:11px; color:#eee; background:rgba(20,20,20,.7);
+    border:1px solid rgba(255,255,255,.2); cursor:pointer; }
+  .pl-del:hover { background:rgba(190,50,50,.85); }
+  /* 首帧 / 尾帧：左上角实心药丸，深色字压亮底。以前是底部半透明深条 + 浅字，
+     底和字都往背景靠，放大字号也还是糊的。图生模式下点一下循环 无 → 首帧 → 尾帧 → 无。 */
+  .pl-role { position:absolute; left:4px; top:4px; display:inline-block;
+    font:600 11px/1.25 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    letter-spacing:.4px; padding:3px 7px; border-radius:5px; cursor:pointer; white-space:nowrap;
+    color:#0c1a12; background:#4AEC85; box-shadow:0 1px 3px rgba(0,0,0,.45); }
+  .pl-role:hover { filter:brightness(1.12); }
+  .pl-role.last { color:#20160a; background:#DE942D; }
+  /* auto = 没手工指定、按顺序自动挑的：只描边不填实，和「已指定」差一档才看得出谁是你选的 */
+  .pl-role.auto { color:#8ff0b6; background:rgba(10,26,18,.72); box-shadow:none;
+    border:1px solid rgba(74,236,133,.75); padding:2px 6px; }
+  .pl-role.auto.last { color:#f0c48a; background:rgba(28,20,8,.72); border-color:rgba(222,148,45,.8); }
+  /* none = 这张没参与首尾帧。素材库常有十几张，常态必须极淡，不然全是噪音 */
+  .pl-role.none { color:rgba(210,225,240,.6); background:rgba(10,18,28,.55); box-shadow:none;
+    font-weight:500; border:1px solid rgba(140,165,190,.3); padding:2px 6px; }
+  /* 常态只留一个「＋」，悬停才展开「首/尾」——十几张图每张都挂三个字会盖掉半张缩略图 */
+  .pl-role.none i { font-style:normal; display:none; }
+  .pl-img:hover .pl-role.none { color:#e6f0fa; background:rgba(20,32,46,.92);
+    border-color:rgba(150,180,210,.62); }
+  .pl-img:hover .pl-role.none i { display:inline; margin-left:1px; }
+  .pl-sec.off .pl-role { cursor:default; }
+  .pl-img-name { margin-top:2px; font-size:9.5px; color:#999; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* 音频 / 视频卡 */
+  .pl-card { display:grid; grid-template-columns:56px 1fr auto; gap:8px; align-items:center;
+    padding:5px; border-radius:7px; background:rgba(128,128,128,.09); border:1px solid transparent; }
+  .pl-card:hover { border-color:rgba(128,128,128,.35); }
+  .pl-thumb { width:56px; height:42px; border-radius:5px; overflow:hidden; background:rgba(0,0,0,.28);
+    display:flex; align-items:center; justify-content:center; position:relative; flex:0 0 56px; }
+  .pl-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pl-thumb .pl-ph { font-size:17px; }
+  .pl-info { min-width:0; }
+  .pl-name { font-weight:600; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-sub { font-size:10.5px; color:#8a8a8a; display:flex; gap:6px; flex-wrap:wrap; }
+  .pl-tag { font-family:ui-monospace,Consolas,monospace; color:#2f7ad6; }
+  .pl-ops { display:flex; gap:4px; }
+  .pl-ops button { padding:1px 6px; font-size:11px; }
+  .pl-trim { grid-column:1/-1; display:flex; flex-direction:column; gap:6px; padding:5px 2px 2px; }
+  .pl-railwrap { position:relative; height:22px; }
+  .pl-rail { position:absolute; left:0; right:0; top:9px; height:4px; border-radius:3px; background:rgba(128,128,128,.35); }
+  .pl-fill { position:absolute; top:9px; height:4px; border-radius:3px; background:#4a90e2; }
+  .pl-railwrap input[type=range] { position:absolute; left:0; width:100%; top:2px; height:18px;
+    -webkit-appearance:none; appearance:none; background:transparent; pointer-events:none; margin:0; }
+  .pl-railwrap input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; pointer-events:auto;
+    width:13px; height:13px; border-radius:50%; background:#fff; border:2px solid #4a90e2; cursor:ew-resize;
+    box-shadow:0 1px 3px rgba(0,0,0,.35); }
+  .pl-railwrap input[type=range]::-moz-range-thumb { pointer-events:auto; width:11px; height:11px;
+    border-radius:50%; background:#fff; border:2px solid #4a90e2; cursor:ew-resize; }
+  .pl-nums { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; color:#8a8a8a; }
+  .pl-nums input[type=number] { width:62px; font:inherit; padding:1px 4px; border-radius:4px;
+    border:1px solid rgba(128,128,128,.45); background:rgba(128,128,128,.14); color:inherit; }
+  .pl-len { color:#4a90e2; font-weight:600; }
+  .pl-keep { display:flex; align-items:flex-start; gap:5px; font-size:11px; color:#8a8a8a;
+    white-space:normal; line-height:1.45; min-width:0; }
+  .pl-keep input { margin-top:2px; flex:0 0 auto; }
+  .pl-quick { display:flex; gap:5px; }
+  .pl-quick button { font-size:10.5px; padding:1px 7px; }
+
+  /* 提示词 */
+  .pl-prompt { flex:0 0 auto; display:flex; flex-direction:column; gap:5px; }
+  .pl-prompt-head { display:flex; align-items:center; gap:8px; font-weight:700; font-size:12px; min-height:17px; }
+  .pl-prompt-head > span:first-child { flex:0 0 auto; white-space:nowrap; }
+  .pl-tip { flex:1 1 auto; min-width:0; font-weight:400; font-size:10.5px; color:#999;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-ext { flex:0 0 auto; font-weight:400; font-size:10px; color:#c9873a; white-space:nowrap;
+    border:1px solid rgba(200,150,60,.42); background:rgba(200,150,60,.12);
+    border-radius:5px; padding:0 6px; }
+  .pl-wrap { position:relative; }
+  /* 原生 resize 只有右下角那一小块把手，太难抓，改成整条底边可拖（见 .pl-grip） */
+  .pl-ta { display:block; width:100%; min-height:56px; max-height:520px; resize:none; overflow:auto;
+    padding:6px 8px; border-radius:7px;
+    border:1px solid rgba(128,128,128,.45); background:rgba(128,128,128,.14); color:inherit;
+    font:12px/1.55 ui-monospace,Consolas,"Courier New",monospace; outline:none; }
+  .pl-ta:focus { border-color:#4a90e2; box-shadow:0 0 0 2px rgba(74,144,226,.18); }
+  .pl-ta[readonly] { cursor:default; border-style:dashed; opacity:.85; }
+  .pl-ta[readonly]:focus { border-color:rgba(128,128,128,.45); box-shadow:none; }
+  /* 整条底边的拖拽把手：命中区 11px，够好抓，视觉上只是一条细线 */
+  .pl-grip { height:11px; margin-top:-3px; cursor:ns-resize; display:flex; align-items:center;
+    justify-content:center; touch-action:none; }
+  .pl-grip::before { content:""; width:44px; height:3px; border-radius:2px;
+    background:rgba(128,128,128,.45); transition:background .12s, width .12s; }
+  .pl-grip:hover::before, .pl-grip.on::before { background:#4a90e2; width:64px; }
+  .pl-at { position:absolute; left:6px; right:6px; bottom:calc(100% + 4px); max-height:180px; overflow:auto;
+    background:var(--comfy-menu-bg,var(--bg-color,#fff)); border:1px solid rgba(128,128,128,.5); border-radius:7px;
+    box-shadow:0 8px 24px rgba(0,0,0,.28); z-index:60; padding:3px; }
+  .pl-at-item { display:flex; gap:8px; align-items:center; padding:4px 7px; border-radius:5px; cursor:pointer; }
+  .pl-at-item.active, .pl-at-item:hover { background:rgba(74,144,226,.2); }
+  .pl-at-item b { font-family:ui-monospace,Consolas,monospace; color:#2f7ad6; font-weight:700; }
+  .pl-at-item span { font-size:11px; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-chips { display:flex; gap:5px; flex-wrap:wrap; }
+  .pl-chip { font-size:10.5px; padding:1px 7px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(74,144,226,.5); background:rgba(74,144,226,.12); color:#2f7ad6; }
+  .pl-chip em { font-style:normal; color:#888; margin-left:4px; }
+  .pl-chip:hover { background:rgba(74,144,226,.26); }
+  .pl-chip.plain { border-color:rgba(200,150,60,.5); background:rgba(200,150,60,.12); color:#b5842f; }
+  .pl-out { font-size:10.5px; color:#8a8a8a; max-height:46px; overflow:auto; white-space:pre-wrap;
+    border-left:2px solid rgba(74,144,226,.5); padding-left:7px; }
+  /* 提示词拆出去之后，这里只留一句去向提示；旧工作流带内联提示词时变成橙色提醒 */
+  .pl-note { flex:0 0 auto; font-size:10.5px; line-height:1.5; color:#8a8a8a; }
+  .pl-note.warn { color:#c9873a; }
+  `;
+  document.head.appendChild(style);
+}
+
+/* ------------------------------------------------------------------ 面板 */
+
+class MediaLoaderUI {
+  constructor(node, root) {
+    this.node = node;
+    this.root = root;
+    this.items = [];
+    this.mode = MODE_REFERENCE;
+    this.expanded = new Set();
+    this.mention = { open: false, start: 0, list: [], active: 0 };
+    this.busy = 0;
+    this.saveTimer = null;
+    this.build();
+    this.readState();
+  }
+
+  get promptWidget() {
+    return getWidget(this.node, "prompt");
+  }
+
+  get dataWidget() {
+    return getWidget(this.node, "media_data");
+  }
+
+  get modeWidget() {
+    return getWidget(this.node, "mode");
+  }
+
+  /* ------------------------------------------------------- 结构 */
+
+  build() {
+    this.root.className = "pl-root";
+    this.root.innerHTML = `
+      <div class="pl-head">
+        <span class="pl-brand">🦁 素材库</span>
+        <span class="pl-count"></span>
+      </div>
+      <div class="pl-modebar">
+        <div class="pl-seg">
+          ${MODE_ORDER.map(
+            (key) => `<button type="button" data-mode="${key}">${MODE_LABELS[key]}</button>`
+          ).join("")}
+        </div>
+        <span class="pl-backend"></span>
+      </div>
+      <div class="pl-msg"></div>
+      <div class="pl-opts">
+        <label title="视频缩放后长边的最大像素，越大越清晰也越占显存">长边上限
+          <input type="number" class="pl-edge" min="256" max="4096" step="64" value="1280"></label>
+        <label class="pl-keep" title="把这份素材清单追加到提示词末尾，便于模型对齐编号">
+          <input type="checkbox" class="pl-legend"> 追加素材清单</label>
+      </div>
+      <div class="pl-sections">
+        ${SECTION_ORDER.map(
+          (kind) => `
+          <section class="pl-sec" data-kind="${kind}">
+            <header class="pl-sec-head">
+              <span class="pl-sec-title">${SECTION_META[kind].title}</span>
+              <span class="pl-sec-count"></span>
+              <span class="pl-sec-desc">${SECTION_META[kind].exts}</span>
+              <span class="pl-sec-note"></span>
+            </header>
+            <div class="pl-sec-body" data-kind="${kind}"></div>
+          </section>`
+        ).join("")}
+      </div>
+      <div class="pl-note"></div>
+      <div class="pl-prompt" hidden>
+        <div class="pl-prompt-head"><span>提示词</span>
+          <span class="pl-tip">输入 @ 引用素材，如「参考 @图1 的女孩，用 @音频1 的音色」</span>
+          <span class="pl-ext" hidden>⇠ 来自外部文本节点 · 只读</span></div>
+        <div class="pl-wrap">
+          <textarea class="pl-ta" spellcheck="false"
+            placeholder="描述画面内容，@ 可引用上方素材……"></textarea>
+          <div class="pl-at" hidden></div>
+        </div>
+        <div class="pl-grip" title="拖动调整提示词框高度，双击复原"></div>
+        <div class="pl-chips"></div>
+        <div class="pl-out" hidden></div>
+      </div>`;
+
+    this.$count = this.root.querySelector(".pl-count");
+    this.$backend = this.root.querySelector(".pl-backend");
+    this.$msg = this.root.querySelector(".pl-msg");
+    this.$edge = this.root.querySelector(".pl-edge");
+    this.$legend = this.root.querySelector(".pl-legend");
+    this.$sections = this.root.querySelector(".pl-sections");
+    this.$ta = this.root.querySelector(".pl-ta");
+    this.$at = this.root.querySelector(".pl-at");
+    this.$chips = this.root.querySelector(".pl-chips");
+    this.$out = this.root.querySelector(".pl-out");
+    this.$tip = this.root.querySelector(".pl-tip");
+    this.$ext = this.root.querySelector(".pl-ext");
+    this.$prompt = this.root.querySelector(".pl-prompt");
+    this.$grip = this.root.querySelector(".pl-grip");
+    this.$note = this.root.querySelector(".pl-note");
+
+    // 分区句柄
+    this.$secs = {};
+    this.root.querySelectorAll(".pl-sec").forEach((section) => {
+      const kind = section.dataset.kind;
+      this.$secs[kind] = {
+        section,
+        head: section.querySelector(".pl-sec-head"),
+        count: section.querySelector(".pl-sec-count"),
+        note: section.querySelector(".pl-sec-note"),
+        body: section.querySelector(".pl-sec-body"),
+        add: null,
+      };
+    });
+
+    // 每个分区自己的「＋」按钮
+    for (const kind of SECTION_ORDER) {
+      const box = this.$secs[kind];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pl-add";
+      btn.textContent = `＋ ${KIND_LABEL[kind]}`;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.pickFiles(kind);
+      });
+      box.head.appendChild(btn);
+      box.add = btn;
+    }
+
+    // 模式切换
+    this.root.querySelectorAll(".pl-seg button").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.setMode(btn.dataset.mode);
+      });
+    });
+
+    this.$ta.addEventListener("input", () => {
+      this.collapseDoubleSpace();
+      this.writePrompt();
+      this.updateMention();
+    });
+    this.$ta.addEventListener("click", () => this.updateMention());
+    this.$ta.addEventListener("blur", () => setTimeout(() => this.closeMention(), 130));
+    this.$ta.addEventListener("keydown", (e) => this.onPromptKey(e));
+    this.$ta.addEventListener("keyup", (e) => {
+      if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) this.updateMention();
+    });
+
+    // 提示词框高度：整条底边可拖，双击还原
+    this.$grip.addEventListener("pointerdown", (e) => this.onGripDown(e));
+    this.$grip.addEventListener("dblclick", () => this.setPromptHeight(0));
+
+    // 连线变化时同步「提示词是不是来自外部文本节点」
+    this.syncPromptSource();
+
+    this.$sections.addEventListener("click", (e) => this.onBodyClick(e));
+    this.$sections.addEventListener("input", (e) => this.onTrimInput(e));
+    this.$sections.addEventListener("change", (e) => this.onTrimChange(e));
+    this.$chips.addEventListener("click", (e) => {
+      const chip = e.target.closest(".pl-chip");
+      if (!chip) return;
+      this.insertMention(chip.dataset.insert);
+    });
+
+    // 面板里的两个选项：写回原生 widget（它们才是序列化载体）
+    this.$edge.addEventListener("input", () => {
+      const w = getWidget(this.node, "video_max_edge");
+      const v = Math.max(256, Math.min(4096, Math.round(Number(this.$edge.value) || 1280)));
+      if (w) w.value = v;
+      this.node.setDirtyCanvas?.(true, false);
+    });
+    this.$edge.addEventListener("blur", () => {
+      this.$edge.value = String(getWidget(this.node, "video_max_edge")?.value ?? 1280);
+    });
+    this.$legend.addEventListener("change", () => {
+      const w = getWidget(this.node, "append_legend");
+      if (w) w.value = !!this.$legend.checked;
+      this.node.setDirtyCanvas?.(true, false);
+    });
+
+    // 拖拽上传：落到哪个分区就按哪个分区收
+    for (const kind of SECTION_ORDER) {
+      const box = this.$secs[kind];
+      box.section.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        box.section.classList.add("dragover");
+      });
+      box.section.addEventListener("dragleave", () => box.section.classList.remove("dragover"));
+      box.section.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        box.section.classList.remove("dragover");
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length) this.uploadFiles(files, kind);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------- 状态读写 */
+
+  readState() {
+    const raw = this.dataWidget?.value;
+    let parsed = [];
+    try {
+      const data = typeof raw === "string" ? JSON.parse(raw || "[]") : raw;
+      parsed = Array.isArray(data) ? data : data?.items || [];
+    } catch {
+      parsed = [];
+    }
+    this.items = parsed
+      .filter((it) => it && it.file && it.kind)
+      .map((it) => ({
+        id: it.id || makeId(),
+        kind: it.kind,
+        file: it.file,
+        name: it.name || String(it.file).split("/").pop(),
+        duration: Number(it.duration) || 0,
+        start: Number(it.start) || 0,
+        end: Number(it.end) || Number(it.duration) || 0,
+        keepAudio: it.keepAudio !== false,
+        hasAudio: !!it.hasAudio,
+        // 图生模式用："" = 没指定，自动按顺序挑；"first"/"last" = 手工指定的首帧/尾帧
+        role: it.role === "first" || it.role === "last" ? it.role : "",
+        width: Number(it.width) || 0,
+        height: Number(it.height) || 0,
+      }));
+
+    const label = String(this.modeWidget?.value ?? "");
+    this.mode = MODE_BY_LABEL[label] || (label === MODE_IMAGE || label === MODE_REFERENCE ? label : MODE_REFERENCE);
+
+    if (this.promptWidget) this.$ta.value = this.promptWidget.value || "";
+    if (this.$edge) this.$edge.value = String(getWidget(this.node, "video_max_edge")?.value ?? 1280);
+    if (this.$legend) this.$legend.checked = !!getWidget(this.node, "append_legend")?.value;
+
+    // 上次拖出来的提示词框高度
+    this.setPromptHeight(Number(this.node.properties?.[PROMPT_H_KEY]) || 0, { save: false });
+
+    this.syncLegacyPrompt();
+    this.syncPromptSource();
+    this.render();
+  }
+
+  /**
+   * 提示词已经拆到「🦁 提示词」节点，这里默认不显示。
+   * 只有旧工作流的 prompt widget 里还留着内容时才把那一块露出来（内容仍然生效），
+   * 免得用户升级后发现提示词「不见了」又找不到在哪儿改。
+   */
+  syncLegacyPrompt() {
+    const legacy = String(this.promptWidget?.value || "").trim();
+    this.$prompt.hidden = !legacy;
+    this.$note.classList.toggle("warn", !!legacy);
+    this.$note.textContent = legacy
+      ? "⚠ 这段是旧版内联提示词，仍然生效。建议改用独立的「🦁 提示词」节点：拉得更开，@ 菜单还带缩略图。"
+      : "提示词用「🦁 提示词」节点写：把本节点的 素材库 输出接到它的 media，@图1 之类才有编号。";
+    this.syncPanel();
+  }
+
+  save() {
+    // 立即写进 widget，保证立刻保存工作流也不会丢数据；只把重绘做节流
+    if (this.dataWidget) this.dataWidget.value = JSON.stringify({ version: 1, items: this.items });
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.node.setDirtyCanvas?.(true, false), 90);
+  }
+
+  saveMode() {
+    const widget = this.modeWidget;
+    if (widget) widget.value = MODE_LABELS[this.mode];
+    this.node.setDirtyCanvas?.(true, false);
+  }
+
+  writePrompt() {
+    if (this.promptWidget) this.promptWidget.value = this.$ta.value;
+    this.node.setDirtyCanvas?.(true, false);
+  }
+
+  setMode(mode) {
+    if (!MODE_LABELS[mode] || mode === this.mode) return;
+    this.mode = mode;
+    this.saveMode();
+
+    const blocked =
+      mode === MODE_IMAGE
+        ? this.items.filter((it) => it.kind !== "image").length
+        : 0;
+    this.render();
+    if (blocked) {
+      this.notify(`已切到「${MODE_LABELS[mode]}」：${blocked} 个视频/音频素材暂时不参与，切回来即可恢复`, "ok");
+    }
+  }
+
+  /* ------------------------------------------------------- 提示词框高度 */
+
+  /**
+   * 拖动底边把手改高度。
+   * 不用 textarea 自带的 resize:vertical，原因是：浏览器只在右下角留十几个像素的
+   * 命中区，很难抓；而且 DOM 面板的高度被 computeSize 写死，拖大之后多出来的部分
+   * 会被 .pl-root 的 overflow:hidden 裁掉，表现为「拖了像是没反应」。
+   */
+  onGripDown(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const startY = event.clientY;
+    const startH = this.$ta.offsetHeight || PROMPT_H_MIN;
+    this.$grip.classList.add("on");
+
+    const onMove = (ev) => {
+      this.setPromptHeight(startH + (ev.clientY - startY), { save: false });
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      this.$grip.classList.remove("on");
+      this.setPromptHeight(this.$ta.offsetHeight); // 松手才写进 properties
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
+
+  /** height 传 0 表示还原成 CSS 默认高度。 */
+  setPromptHeight(height, opts = {}) {
+    const want = Number(height) || 0;
+    this.$ta.style.height = want > 0 ? `${clamp(want, PROMPT_H_MIN, PROMPT_H_MAX)}px` : "";
+    if (opts.save !== false) {
+      // 存进 node.properties 跟着工作流走，重新打开还是这个高度
+      this.node.properties = this.node.properties || {};
+      this.node.properties[PROMPT_H_KEY] = want > 0 ? Math.round(this.$ta.offsetHeight) : 0;
+    }
+    this.syncPanel();
+  }
+
+  /** 提示词区比默认状态多占的高度（0 表示没动过）。 */
+  promptExtra() {
+    // CSS 里 .pl-ta 的 min-height 就是 PROMPT_H_MIN，空的时候 offsetHeight 正好等于它
+    return Math.max(0, (this.$ta?.offsetHeight || PROMPT_H_MIN) - PROMPT_H_MIN);
+  }
+
+  /**
+   * DOM 面板在节点里的纵向起点，也就是「标题栏 + 输入插槽」那一段。
+   * 接了 vae 之类的线、或者多了 prompt_text 这种纯 socket 插槽，这一段都会变，
+   * 所以不能写死 46，取 DOM widget 布局后的 last_y 最准（还没布局时退回 46 兜底）。
+   */
+  chrome() {
+    const y = getWidget(this.node, UI_WIDGET)?.last_y;
+    return Number.isFinite(y) && y > 0 ? y + 6 : 46;
+  }
+
+  /**
+   * 面板高度 = 节点剩余空间，跟着节点一起长。
+   *
+   * 以前是「_uiHeight 写死 500、节点按内容撑」—— 用户把节点拖大时外框变大、面板不变，
+   * 底下留一大块空白（截图里红圈那位置）。现在反过来：
+   *   · 节点被拖大 → 面板铺满，内部靠 flex/grid 重排（分区变高、缩略图变宽）
+   *   · 节点被拖小到装不下内容 → 只把节点撑回「标题栏 + 内容最小高度」，不让内容被裁
+   *
+   * `_minPanel` 是内容最小高度（给 `getMinHeight` 用），`_uiHeight` 是当前实际高度。
+   * 两个必须分开：getMinHeight 返回实际高度的话，节点就再也拖不小了。
+   */
+  syncPanel() {
+    const node = this.node;
+    const chrome = this.chrome();
+    const minPanel = Math.round(UI_HEIGHT + this.promptExtra());
+    this._minPanel = minPanel;
+
+    const width = node.size?.[0] || 520;
+    const total = node.size?.[1] || 0;
+    if (total + 0.5 < chrome + minPanel) {
+      node.setSize([width, chrome + minPanel]);
+      node.setDirtyCanvas?.(true, false);
+    }
+
+    const room = Math.max(UI_HEIGHT, Math.round((node.size?.[1] || 0) - chrome - 8));
+    if (room !== this._uiHeight) {
+      this._uiHeight = room;
+      // 兜底：框架这一帧没重排 DOM widget 时，先自己把高度铺满
+      if (this.root) this.root.style.height = `${room}px`;
+      node.setDirtyCanvas?.(true, false);
+    }
+  }
+
+  /* ------------------------------------------------------- 外部文本节点 */
+
+  /** prompt_text 是 force_input 的纯 socket：只有 input 没有 widget，靠 link 判断接线。 */
+  get promptInput() {
+    return this.node.inputs?.find((input) => input.name === "prompt_text") || null;
+  }
+
+  isPromptExternal() {
+    // 断线时 link 是 null（老版本也可能是 -1），不要用 !!link 判，
+    // 因为极少数情况下 link id 会从 0 开始。
+    const link = this.promptInput?.link;
+    return link !== null && link !== undefined && link !== -1;
+  }
+
+  /** 接线状态变了就切只读态 + 换头部提示（连线 / 断线都由 onConnectionsChange 触发）。 */
+  syncPromptSource() {
+    const external = this.isPromptExternal();
+    if (this.$ta.readOnly !== external) this.$ta.readOnly = external;
+    if (external) this.closeMention();
+    this.$ext.hidden = !external;
+    // 接了外部节点时只留橙色来源标记，@ 提示交给外面的节点，避免两段文字挤一行
+    if (this.$tip) this.$tip.hidden = external;
+    this.$ta.placeholder = external ? "（内容由外部文本节点提供）" : "描述画面内容，@ 可引用上方素材……";
+    this.$ta.title = external ? "接了外部文本节点，输入框只读" : "";
+    this.syncPanel();
+  }
+
+  /* ------------------------------------------------------- 编号（与后端一致） */
+
+  /**
+   * 图生模式挑首尾帧，规则必须和后端 `prompt_compile.pick_keyframes()` 一字不差：
+   * 先看 `item.role`（"first" / "last"）；一张都没手工标过，才回落成「第 1 张首帧、第 2 张尾帧」。
+   * 只标尾帧是允许的（只收束结尾，不指定开头），这时 first 为 null。
+   */
+  pickKeyframes() {
+    const images = this.items.filter((i) => i.kind === "image");
+    const first = images.find((i) => i.role === "first") || null;
+    const last = images.find((i) => i.role === "last") || null;
+    if (first || last) return { first, last, auto: false };
+    return { first: images[0] || null, last: images[1] || null, auto: true };
+  }
+
+  /** 图生模式：按首尾帧挑图，给 role 不给 tag；参考模式：三类各自编号。 */
+  tags() {
+    const map = new Map();
+    const images = this.items.filter((i) => i.kind === "image");
+
+    if (this.mode === MODE_IMAGE) {
+      const { first, last, auto } = this.pickKeyframes();
+      const picked = [first, last].filter(Boolean);
+      picked.forEach((it, i) => {
+        map.set(it.id, {
+          short: `@图${i + 1}`,
+          role: it === first ? "首帧" : "尾帧",
+          autoRole: auto,
+          tag: "",
+          noTag: true,
+        });
+      });
+      // 没进首尾帧的图：还能点角标改角色，别把入口藏起来
+      images
+        .filter((it) => !picked.some((p) => p.id === it.id))
+        .forEach((it) => map.set(it.id, { short: "", tag: "", noTag: true, over: true, unset: true }));
+      // 视频 / 音频在图生模式下不编号，但仍然让 chip 认得出（点了会提示不可用）
+      this.items
+        .filter((i) => i.kind !== "image")
+        .forEach((it) => map.set(it.id, { short: "", tag: "", noTag: true, unused: true }));
+      return map;
+    }
+
+    const videos = this.items.filter((i) => i.kind === "video");
+    const audios = this.items.filter((i) => i.kind === "audio");
+    let audio = 0;
+    images.forEach((it, i) => map.set(it.id, { tag: `<Picture ${i + 1}>`, short: `@图${i + 1}` }));
+    videos.forEach((it, i) => {
+      const entry = { tag: `<Video ${i + 1}>`, short: `@视频${i + 1}` };
+      if (it.keepAudio && it.hasAudio) {
+        audio += 1;
+        entry.audioTag = `<Audio ${audio}>`;
+        entry.audioShort = `@视频${i + 1}原声`;
+      }
+      map.set(it.id, entry);
+    });
+    audios.forEach((it) => {
+      audio += 1;
+      map.set(it.id, { tag: `<Audio ${audio}>`, short: `@音频${audio}`, isAudio: true });
+    });
+    return map;
+  }
+
+  usableImageCount() {
+    if (this.mode === MODE_IMAGE) {
+      const { first, last } = this.pickKeyframes();
+      return (first ? 1 : 0) + (last ? 1 : 0);
+    }
+    return this.items.filter((i) => i.kind === "image").length;
+  }
+
+  /* ------------------------------------------------------- 渲染 */
+
+  render() {
+    const map = this.tags();
+    this.map = map;
+    const counts = { image: 0, video: 0, audio: 0 };
+    this.items.forEach((it) => (counts[it.kind] += 1));
+
+    // 顶栏总览
+    const parts = [];
+    if (counts.image) parts.push(`${counts.image} 图`);
+    if (counts.audio) parts.push(`${counts.audio} 音频`);
+    if (counts.video) parts.push(`${counts.video} 视频`);
+    this.$count.textContent = parts.length ? parts.join(" · ") : "还没有素材";
+
+    // 模式按钮 + 后端提示
+    this.root.querySelectorAll(".pl-seg button").forEach((btn) => {
+      btn.classList.toggle("on", btn.dataset.mode === this.mode);
+    });
+    this.$backend.textContent = `→ ${MODE_BACKEND[this.mode]}`;
+
+    const imageMode = this.mode === MODE_IMAGE;
+
+    for (const kind of SECTION_ORDER) {
+      const box = this.$secs[kind];
+      const off = imageMode && kind !== "image";
+      const limit =
+        kind === "image" && imageMode ? MAX_KEYFRAMES : SECTION_META[kind].limit;
+
+      box.section.classList.toggle("off", off);
+      box.count.textContent =
+        kind === "image" && imageMode
+          ? `${counts[kind]} 张 · ${this.usableImageCount()} 参与`
+          : `${counts[kind]} / ${limit}`;
+      box.note.textContent =
+        kind === "image" && imageMode ? "点缩略图左上角的「首/尾」指定" : "";
+      box.add.hidden = off;
+      if (off) {
+        let tag = box.head.querySelector(".pl-off-tag");
+        if (!tag) {
+          tag = document.createElement("span");
+          tag.className = "pl-off-tag";
+          tag.textContent = "此模式不参与";
+          box.head.appendChild(tag);
+        }
+      } else {
+        box.head.querySelector(".pl-off-tag")?.remove();
+      }
+
+      box.body.innerHTML = "";
+      const list = this.items.filter((it) => it.kind === kind);
+      if (!list.length) {
+        box.body.appendChild(this.emptyState(kind));
+      } else if (kind === "image") {
+        list.forEach((item, index) =>
+          box.body.appendChild(this.imageCard(item, map.get(item.id), index))
+        );
+      } else {
+        list.forEach((item) => box.body.appendChild(this.mediaCard(item, map.get(item.id))));
+      }
+    }
+
+    // 素材标签 chips
+    this.$chips.innerHTML = "";
+    for (const item of this.items) {
+      const entry = map.get(item.id);
+      if (!entry || !entry.short) continue;
+      const chip = document.createElement("span");
+      chip.className = entry.noTag ? "pl-chip plain" : "pl-chip";
+      chip.dataset.insert = entry.short;
+      chip.title = entry.noTag
+        ? `插入 ${entry.short}（${entry.role || "本模式不参与"}）`
+        : `插入 ${entry.short} → ${entry.tag}`;
+      chip.innerHTML = entry.noTag
+        ? `${esc(entry.short)}<em>${esc(entry.role || "不参与")}</em>`
+        : `${esc(entry.short)}<em>${esc(entry.tag)}</em>`;
+      this.$chips.appendChild(chip);
+      if (entry.audioShort) {
+        const second = document.createElement("span");
+        second.className = "pl-chip";
+        second.dataset.insert = entry.audioShort;
+        second.title = `插入 ${entry.audioShort} → ${entry.audioTag}`;
+        second.innerHTML = `${esc(entry.audioShort)}<em>${esc(entry.audioTag)}</em>`;
+        this.$chips.appendChild(second);
+      }
+    }
+  }
+
+  emptyState(kind) {
+    const el = document.createElement("div");
+    el.className = "pl-empty-sm";
+    el.textContent =
+      kind === "image"
+        ? "拖入图片，或点「＋ 图片」"
+        : kind === "audio"
+        ? "拖入音频，或点「＋ 音频」"
+        : "拖入视频，或点「＋ 视频」";
+    return el;
+  }
+
+  /** 图片：方形缩略图 + @图N / 首帧·尾帧 角标（图生模式下角标可点，用来切首尾帧） */
+  imageCard(item, entry, index) {
+    const el = document.createElement("div");
+    el.className = "pl-img";
+    el.dataset.id = item.id;
+    el.title = `${item.name}${item.width ? `\n${item.width}×${item.height}` : ""}\n点击插入引用`;
+    if (entry?.over) el.classList.add("dim");
+
+    const badge = entry?.short ? `<span class="pl-badge">${esc(entry.short)}</span>` : "";
+    // 图生模式才有首尾帧概念：角标本身就是切换按钮，点一下 无 → 首帧 → 尾帧 → 无
+    let role = "";
+    if (this.mode === MODE_IMAGE) {
+      const tone = entry?.role === "尾帧" ? " last" : "";
+      // auto = 没手工指定、按顺序自动挑的；none = 这张没参与
+      const kind = entry?.role ? (entry.autoRole ? " auto" : "") : " none";
+      // 没参与首尾帧的只显示「＋」，悬停才由 CSS 展开「首/尾」
+      const label = entry?.role ? esc(entry.role) : "＋<i>首/尾</i>";
+      const tip = entry?.role
+        ? `${entry.autoRole ? "自动挑的" : "已指定"}${entry.role}，点一下切换（首帧 → 尾帧 → 不参与）`
+        : "点一下设为首帧（再点变尾帧）";
+      role = `<span class="pl-role${tone}${kind}" data-role="1" title="${tip}">${label}</span>`;
+    }
+
+    el.innerHTML = `
+      <div class="pl-img-thumb">
+        <img src="${thumbUrl(item)}" alt="" loading="lazy">
+        ${badge}
+        <span class="pl-del" title="移除">×</span>
+        ${role}
+      </div>
+      <div class="pl-img-name">${esc(item.name)}</div>`;
+
+    const img = el.querySelector("img");
+    img?.addEventListener("error", () => {
+      const holder = el.querySelector(".pl-img-thumb");
+      if (holder) {
+        const ph = document.createElement("div");
+        ph.className = "pl-ph";
+        ph.textContent = "🖼";
+        holder.insertBefore(ph, holder.firstChild);
+        img.remove();
+      }
+    });
+    return el;
+  }
+
+  /** 音频 / 视频：横排卡片 + 可展开的裁剪面板 */
+  mediaCard(item, entry) {
+    const el = document.createElement("div");
+    el.className = "pl-card";
+    el.dataset.id = item.id;
+
+    const isTrimable = item.kind !== "image";
+    const meta = [];
+    meta.push(`共 ${fmt(item.duration)}`);
+    meta.push(`用 ${fmt(Math.max(0, item.end - item.start))}`);
+    if (item.kind === "video" && !item.hasAudio) meta.push("无音轨");
+
+    const thumb =
+      item.kind === "audio"
+        ? `<div class="pl-ph">🎵</div>`
+        : `<img src="${thumbUrl(item)}" alt="" loading="lazy">`;
+
+    el.innerHTML = `
+      <div class="pl-thumb">${thumb}</div>
+      <div class="pl-info">
+        <div class="pl-name" title="${esc(item.name)}">${esc(item.name)}</div>
+        <div class="pl-sub">
+          ${entry?.short ? `<span class="pl-tag">${esc(entry.short)}</span>` : ""}
+          ${meta.map((m) => `<span>${esc(m)}</span>`).join("")}
+        </div>
+      </div>
+      <div class="pl-ops">
+        ${isTrimable ? `<button data-act="trim" title="裁剪时长">✂ 裁剪</button>` : ""}
+        <button data-act="del" title="移除">✕</button>
+      </div>`;
+
+    if (isTrimable && this.expanded.has(item.id)) {
+      el.appendChild(this.trimPanel(item));
+    }
+
+    const img = el.querySelector(".pl-thumb img");
+    if (img) {
+      img.addEventListener("error", () => {
+        const holder = el.querySelector(".pl-thumb");
+        if (holder) holder.innerHTML = `<div class="pl-ph">${item.kind === "video" ? "🎬" : "🖼"}</div>`;
+      });
+    }
+    return el;
+  }
+
+  trimPanel(item) {
+    const wrap = document.createElement("div");
+    wrap.className = "pl-trim";
+    const dur = Math.max(0.1, item.duration || MAX_SECONDS);
+    const start = clamp(item.start, 0, Math.max(0, dur - 0.05));
+    const end = clamp(item.end, start + 0.05, dur);
+    const keep = item.keepAudio && item.hasAudio;
+
+    wrap.innerHTML = `
+      <div class="pl-railwrap">
+        <div class="pl-rail"></div>
+        <div class="pl-fill"></div>
+        <input type="range" class="pl-rs" min="0" max="${dur}" step="0.05" value="${start}">
+        <input type="range" class="pl-re" min="0" max="${dur}" step="0.05" value="${end}">
+      </div>
+      <div class="pl-nums">
+        <label>起点 <input type="number" class="pl-ns" min="0" max="${dur}" step="0.05" value="${start.toFixed(2)}"></label>
+        <label>终点 <input type="number" class="pl-ne" min="0" max="${dur}" step="0.05" value="${end.toFixed(2)}"></label>
+        <span class="pl-len">时长 ${fmt(end - start)}</span>
+        ${
+          end - start > MAX_SECONDS
+            ? `<span style="color:#c0392b">超过 ${MAX_SECONDS}s，将被截断</span>`
+            : ""
+        }
+      </div>
+      ${
+        item.kind === "video" && item.hasAudio
+          ? `<label class="pl-keep"><input type="checkbox" class="pl-ka" ${keep ? "checked" : ""}>
+               保留原声（单独作 &lt;Audio&gt; 参考）</label>`
+          : ""
+      }
+      <div class="pl-quick">
+        <button data-act="full">全选</button>
+        <button data-act="first5">取前 ${Math.min(MAX_SECONDS, Math.max(0.3, item.duration || MAX_SECONDS)).toFixed(item.duration && item.duration < 10 ? 1 : 0)}s</button>
+        <button data-act="half">取前一半</button>
+      </div>`;
+
+    this.paintRail(wrap, item);
+    return wrap;
+  }
+
+  paintRail(wrap, item) {
+    const dur = Math.max(0.1, item.duration || MAX_SECONDS);
+    const fill = wrap.querySelector(".pl-fill");
+    if (fill) {
+      fill.style.left = `${(clamp(item.start, 0, dur) / dur) * 100}%`;
+      fill.style.width = `${(Math.max(0, clamp(item.end, 0, dur) - clamp(item.start, 0, dur)) / dur) * 100}%`;
+    }
+  }
+
+  /* ------------------------------------------------------- 列表交互 */
+
+  onBodyClick(event) {
+    // 图片卡：删除 / 插入引用
+    const imgCard = event.target.closest(".pl-img");
+    if (imgCard) {
+      event.stopPropagation();
+      const item = this.items.find((i) => i.id === imgCard.dataset.id);
+      if (!item) return;
+      if (event.target.closest(".pl-del")) {
+        this.removeItem(item);
+        return;
+      }
+      // 缩略图左上角那个「首帧 / 尾帧 / ＋」本身就是切换按钮，别当成插引用
+      if (event.target.closest(".pl-role[data-role]")) {
+        this.cycleRole(item);
+        return;
+      }
+      const entry = this.map?.get(item.id);
+      if (!entry?.short) {
+        this.notify(
+          entry?.unset
+            ? "图生 / 首尾帧模式只认两张图：点缩略图下方的「＋ 首/尾」给这张指定角色"
+            : `图生 / 首尾帧模式只用图片，${KIND_LABEL[item.kind] || "这类素材"}切到「参考生视频」才参与`,
+          "err"
+        );
+        return;
+      }
+      this.insertMention(entry.short);
+      return;
+    }
+
+    // 音频 / 视频卡
+    const btn = event.target.closest("button[data-act]");
+    if (!btn) return;
+    event.stopPropagation();
+    const card = btn.closest(".pl-card");
+    if (!card) return;
+    const item = this.items.find((i) => i.id === card.dataset.id);
+    if (!item) return;
+    const act = btn.dataset.act;
+
+    if (act === "del") {
+      this.removeItem(item);
+      return;
+    }
+    if (act === "trim") {
+      if (this.expanded.has(item.id)) this.expanded.delete(item.id);
+      else this.expanded.add(item.id);
+      this.render();
+      return;
+    }
+    if (act === "full") {
+      item.start = 0;
+      item.end = item.duration || MAX_SECONDS;
+    } else if (act === "first5") {
+      item.start = 0;
+      item.end = Math.min(item.duration || MAX_SECONDS, MAX_SECONDS);
+    } else if (act === "half") {
+      const half = Math.max(0.2, (item.duration || MAX_SECONDS) / 2);
+      item.start = 0;
+      item.end = Math.min(item.duration || half, half);
+    }
+    this.refreshCard(card, item);
+    this.save();
+  }
+
+  removeItem(item) {
+    this.items = this.items.filter((i) => i.id !== item.id);
+    this.expanded.delete(item.id);
+    this.save();
+    this.render();
+  }
+
+  /**
+   * 图生模式：点缩略图左上角的角标循环 无 → 首帧 → 尾帧 → 无。
+   * 「首帧」「尾帧」各自最多一个，设成哪个就把别的同类清掉 —— 后端只认第一张，
+   * 前端不互斥的话会出现「两张都显示首帧、实际只用其中一张」的错觉。
+   */
+  cycleRole(item) {
+    // 还没人手工标过时，先把「自动挑的第 1/2 张」落成显式角色：
+    // 否则一改某张，另一张的自动角色就跟着失效，看着像凭空丢了尾帧
+    if (this.pickKeyframes().auto) {
+      const { first, last } = this.pickKeyframes();
+      if (first) first.role = "first";
+      if (last) last.role = "last";
+    }
+
+    const order = ["", "first", "last"];
+    const next = order[(order.indexOf(item.role || "") + 1) % order.length];
+    if (next) {
+      for (const other of this.items) {
+        if (other.id !== item.id && other.role === next) other.role = "";
+      }
+    }
+    item.role = next;
+    this.save();
+    this.render();
+    this.notify(
+      next === "first" ? "设为首帧" : next === "last" ? "设为尾帧" : "取消首尾帧，这张不参与",
+      "ok"
+    );
+  }
+
+  onTrimInput(event) {
+    const input = event.target;
+    const card = input.closest(".pl-card");
+    if (!card) return;
+    event.stopPropagation();
+    const item = this.items.find((i) => i.id === card.dataset.id);
+    if (!item) return;
+    const dur = Math.max(0.1, item.duration || MAX_SECONDS);
+
+    if (input.classList.contains("pl-rs")) {
+      item.start = clamp(Math.min(Number(input.value), item.end - 0.05), 0, dur);
+    } else if (input.classList.contains("pl-re")) {
+      item.end = clamp(Math.max(Number(input.value), item.start + 0.05), 0.05, dur);
+    } else if (input.classList.contains("pl-ns")) {
+      item.start = clamp(Math.min(Number(input.value), item.end - 0.05), 0, dur);
+    } else if (input.classList.contains("pl-ne")) {
+      item.end = clamp(Math.max(Number(input.value), item.start + 0.05), 0.05, dur);
+    } else if (input.classList.contains("pl-ka")) {
+      item.keepAudio = input.checked;
+      this.render();
+      this.save();
+      return;
+    } else {
+      return;
+    }
+    this.refreshCard(card, item);
+    this.save();
+  }
+
+  onTrimChange(event) {
+    const input = event.target;
+    const card = input.closest(".pl-card");
+    if (!card || !input.classList.contains("pl-rs")) return;
+    const item = this.items.find((i) => i.id === card.dataset.id);
+    const img = card.querySelector(".pl-thumb img");
+    if (item && img) img.src = thumbUrl(item);
+  }
+
+  /** 局部刷新裁剪区，避免整表重绘导致滑块拖拽丢失焦点 */
+  refreshCard(card, item) {
+    const wrap = card.querySelector(".pl-trim");
+    if (!wrap) return;
+    const set = (sel, value) => {
+      const el = wrap.querySelector(sel);
+      if (el && document.activeElement !== el) el.value = value;
+    };
+    set(".pl-rs", item.start.toFixed(2));
+    set(".pl-re", item.end.toFixed(2));
+    set(".pl-ns", item.start.toFixed(2));
+    set(".pl-ne", item.end.toFixed(2));
+    this.paintRail(wrap, item);
+
+    const len = wrap.querySelector(".pl-len");
+    const length = item.end - item.start;
+    if (len) {
+      len.textContent = `时长 ${fmt(length)}`;
+      len.style.color = length > MAX_SECONDS ? "#c0392b" : "#4a90e2";
+    }
+
+    // 卡片副标题里的"用 xx"
+    const sub = card.querySelector(".pl-sub");
+    if (sub) {
+      const spans = sub.querySelectorAll("span:not(.pl-tag)");
+      if (spans.length >= 2) spans[spans.length - 1].textContent = `用 ${fmt(length)}`;
+    }
+  }
+
+  /* ------------------------------------------------------- 上传 */
+
+  pickFiles(kind) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = KIND_EXTS[kind].map((e) => `.${e}`).join(",");
+    input.onchange = () => {
+      const files = Array.from(input.files || []);
+      if (files.length) this.uploadFiles(files, kind);
+    };
+    input.click();
+  }
+
+  async uploadFiles(files, expected = null) {
+    for (const file of files) {
+      const kind = kindFromName(file.name);
+      if (!kind) {
+        this.notify(`不支持的格式：${file.name}`, "err");
+        continue;
+      }
+      if (expected && kind !== expected) {
+        this.notify(`${file.name} 是${KIND_LABEL[kind]}，不能放进「${KIND_LABEL[expected]}」区`, "err");
+        continue;
+      }
+      this.setBusy(1);
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        form.append("kind", kind);
+        const response = await api.fetchApi("/pixlion/media/upload", { method: "POST", body: form });
+        if (response.status === 404 || response.status === 405) {
+          throw new Error("上传接口尚未就绪 —— 它是随 ComfyUI 启动时挂载的，热重载不会补挂。请重启 ComfyUI 后再试。");
+        }
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.error) throw new Error(data.error || `HTTP ${response.status}`);
+        this.addItem(data);
+        this.notify(`已添加 ${data.name}`, "ok");
+      } catch (error) {
+        this.notify(`上传失败：${error.message}`, "err");
+      } finally {
+        this.setBusy(-1);
+      }
+    }
+  }
+
+  addItem(data) {
+    const duration = Number(data.duration) || 0;
+    const item = {
+      id: makeId(),
+      kind: data.kind,
+      file: data.file,
+      name: data.name,
+      duration,
+      start: 0,
+      end: duration || 0,
+      keepAudio: !!data.has_audio,
+      hasAudio: !!data.has_audio,
+      role: "",
+      width: Number(data.width) || 0,
+      height: Number(data.height) || 0,
+    };
+    this.items.push(item);
+    // 新素材默认展开视频/音频的裁剪面板，方便立刻修
+    if (item.kind !== "image") this.expanded.add(item.id);
+    this.save();
+    this.render();
+  }
+
+  setBusy(delta) {
+    this.busy = Math.max(0, this.busy + delta);
+    this.root.querySelectorAll(".pl-add").forEach((b) => (b.disabled = this.busy > 0));
+  }
+
+  notify(text, type = "") {
+    this.$msg.textContent = text;
+    this.$msg.className = `pl-msg show ${type}`;
+    clearTimeout(this.msgTimer);
+    this.msgTimer = setTimeout(() => {
+      this.$msg.className = "pl-msg";
+    }, 3000);
+  }
+
+  /* ------------------------------------------------------- @ 引用 */
+
+  mentionEntries() {
+    const map = this.tags();
+    const list = [];
+    for (const item of this.items) {
+      const entry = map.get(item.id);
+      if (!entry?.short) continue;
+      const note = entry.noTag
+        ? `（${entry.role || "本模式不参与"}，不产生标签）`
+        : `→ ${entry.tag}`;
+      list.push({
+        insert: entry.short,
+        tag: entry.tag || entry.role || "不参与",
+        name: `${item.name} ${note}`,
+        kind: item.kind,
+      });
+      if (entry.audioShort) {
+        list.push({ insert: entry.audioShort, tag: entry.audioTag, name: `${item.name} 的原声`, kind: "audio" });
+      }
+    }
+    return list;
+  }
+
+  updateMention() {
+    if (this.$ta.readOnly) return this.closeMention();
+    const caret = this.$ta.selectionStart ?? 0;
+    const before = this.$ta.value.slice(0, caret);
+    const match = before.match(/@([^\s@]{0,12})$/);
+    if (!match) return this.closeMention();
+
+    const keyword = match[1].toLowerCase();
+    const all = this.mentionEntries();
+    const list = all.filter(
+      (e) =>
+        !keyword ||
+        e.insert.toLowerCase().includes(keyword) ||
+        e.tag.toLowerCase().includes(keyword) ||
+        String(e.name).toLowerCase().includes(keyword) ||
+        (keyword.startsWith("图") && e.kind === "image") ||
+        (keyword.startsWith("视频") && e.kind === "video") ||
+        (keyword.startsWith("音") && e.kind === "audio")
+    );
+    if (!list.length) return this.closeMention();
+
+    this.mention = { open: true, start: caret - match[0].length, list, active: 0 };
+    this.$at.hidden = false;
+    this.renderMention();
+  }
+
+  renderMention() {
+    const { list, active } = this.mention;
+    this.$at.innerHTML = list
+      .map(
+        (e, i) => `<div class="pl-at-item${i === active ? " active" : ""}" data-i="${i}">
+          <b>${esc(e.insert)}</b><span>${esc(e.name)}</span></div>`
+      )
+      .join("");
+    this.$at.querySelectorAll(".pl-at-item").forEach((el) => {
+      el.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        this.chooseMention(Number(el.dataset.i));
+      });
+    });
+    const activeEl = this.$at.querySelector(".pl-at-item.active");
+    activeEl?.scrollIntoView({ block: "nearest" });
+  }
+
+  closeMention() {
+    this.mention.open = false;
+    this.$at.hidden = true;
+  }
+
+  /**
+   * 光标前出现连续两个空格时合并成一个。
+   * 典型场景：选中 @图1 时已自动补了尾空格，用户又顺手敲了一个 → 「@图1  的女孩」。
+   */
+  collapseDoubleSpace() {
+    const ta = this.$ta;
+    const pos = ta.selectionStart;
+    const v = ta.value;
+    if (pos === null || pos < 2) return;
+    if (v[pos - 1] !== " " || v[pos - 2] !== " ") return;
+    ta.value = v.slice(0, pos - 1) + v.slice(pos);
+    ta.setSelectionRange(pos - 1, pos - 1);
+  }
+
+  chooseMention(index) {
+    const entry = this.mention.list[index];
+    if (!entry) return;
+    const caret = this.$ta.selectionStart ?? this.$ta.value.length;
+    const head = this.$ta.value.slice(0, this.mention.start);
+    const tail = this.$ta.value.slice(caret);
+    // 后面已经紧跟空白就不再多补一个空格
+    const inserted = entry.insert + (/^\s/.test(tail) ? "" : " ");
+    this.$ta.value = head + inserted + tail;
+    const pos = (head + inserted).length;
+    this.$ta.setSelectionRange(pos, pos);
+    this.$ta.focus();
+    this.writePrompt();
+    this.closeMention();
+  }
+
+  insertMention(text) {
+    if (!text) return;
+    if (this.$ta.readOnly) {
+      this.notify("提示词来自外部文本节点，@ 引用请写在那个节点里", "err");
+      return;
+    }
+    const caret = this.$ta.selectionStart ?? this.$ta.value.length;
+    const head = this.$ta.value.slice(0, caret);
+    const tail = this.$ta.value.slice(caret);
+    const pad = head && !/\s$/.test(head) ? " " : "";
+    const inserted = pad + text + (/^\s/.test(tail) ? "" : " ");
+    this.$ta.value = head + inserted + tail;
+    const pos = (head + inserted).length;
+    this.$ta.setSelectionRange(pos, pos);
+    this.$ta.focus();
+    this.writePrompt();
+  }
+
+  onPromptKey(event) {
+    // 不要把这些按键冒泡到 canvas，否则会触发工作流快捷键
+    event.stopPropagation();
+    if (this.mention.open) {
+      const count = this.mention.list.length;
+      if (event.key === "ArrowDown") {
+        this.mention.active = (this.mention.active + 1) % count;
+        this.renderMention();
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        this.mention.active = (this.mention.active - 1 + count) % count;
+        this.renderMention();
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        this.chooseMention(this.mention.active);
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "Escape") {
+        this.closeMention();
+        event.preventDefault();
+        return;
+      }
+    }
+    if (event.key === "Escape") this.$ta.blur();
+  }
+
+  /* ------------------------------------------------------- 执行回显 */
+
+  onExecuted(message) {
+    const prompt = message?.compiled_prompt?.[0] ?? message?.compiled_prompt;
+    const summary = message?.summary?.[0] ?? message?.summary;
+    const mode = message?.mode?.[0] ?? message?.mode;
+    if (mode && MODE_LABELS[mode] && mode !== this.mode) {
+      this.mode = mode;
+      this.render();
+    }
+    if (prompt) {
+      this.$out.hidden = false;
+      this.$out.textContent = String(prompt);
+      this.$out.title = summary ? `${summary}\n\n${prompt}` : String(prompt);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ 注册 */
+
+app.registerExtension({
+  name: "PixLion.H3max",
+  async beforeRegisterNodeDef(nodeType, nodeData) {
+    if (nodeData.name !== NODE_CLASS) return;
+
+    const originalCreated = nodeType.prototype.onNodeCreated;
+    nodeType.prototype.onNodeCreated = function () {
+      const result = originalCreated?.apply(this, arguments);
+      injectStyles();
+
+      // 原生 widget 只作为数据载体，界面由 DOM 面板接管
+      for (const name of ["mode", "prompt", "media_data", "video_max_edge", "append_legend"]) {
+        const widget = getWidget(this, name);
+        if (!widget) continue;
+        widget.computeSize = () => [0, -4];
+        widget.hidden = true;
+      }
+
+      const root = document.createElement("div");
+      const domWidget = this.addDOMWidget(UI_WIDGET, UI_WIDGET, root, {
+        hideOnZoom: false,
+        // 给内容最小高度，不能给 _uiHeight：后者跟着节点走，返回它节点就再也拖不小了
+        getMinHeight: () => this._pixlionUI?._minPanel || UI_HEIGHT,
+        getValue: () => "",
+        setValue: () => {},
+        serialize: false,
+      });
+      // 实际高度跟着节点剩余空间，框架按这个把 DOM widget 铺满节点
+      domWidget.computeSize = (width) => [width, (this._pixlionUI?._uiHeight || UI_HEIGHT) + 8];
+
+      this._pixlionUI = new MediaLoaderUI(this, root);
+      const width = Math.max(this.size?.[0] || 0, 520);
+      // 提示词框可能被拖高过，初始高度要带上这段增量
+      const extra = this._pixlionUI.promptExtra();
+      const height = Math.max(this.size?.[1] || 0, UI_HEIGHT + 46 + extra);
+      this.setSize([width, height]);
+      this._pixlionUI.syncPanel();
+      // 插槽数量要到第一次布局才知道，布局完再校一次「装不装得下」
+      requestAnimationFrame(() => this._pixlionUI?.syncPanel());
+      setTimeout(() => this._pixlionUI?.syncPanel(), 60);
+      return result;
+    };
+
+    // 拖节点右下角缩放：面板要跟着铺满，内容靠 flex/grid 自己重排
+    const originalResize = nodeType.prototype.onResize;
+    nodeType.prototype.onResize = function () {
+      const result = originalResize?.apply(this, arguments);
+      this._pixlionUI?.syncPanel();
+      return result;
+    };
+
+    /**
+     * litegraph 拖拽缩放时把 `node.computeSize()[1]` 当**下限**：
+     * `size[1] = Math.max(computeSize()[1], 你拖到的高度)`。
+     * 而 `node.computeSize()` 是把每个 widget 的 `computeSize` 加起来 —— 我们的 DOM widget
+     * 返回的是「当前面板高度」（这样它才能铺满节点），于是节点一拖大，下限就跟着变成当前高度，
+     * 再也拖不回去。这里把交出去的高度改回「内容最小高度」：
+     * 面板该铺多满仍由 `domWidget.computeSize` 决定，两者分工不同。
+     */
+    const originalComputeSize = nodeType.prototype.computeSize;
+    nodeType.prototype.computeSize = function () {
+      const size = originalComputeSize?.apply(this, arguments);
+      const ui = this._pixlionUI;
+      const width = size?.[0] || this.size?.[0] || 520;
+      let height = size?.[1];
+
+      if (typeof height !== "number") {
+        // 没有原生实现（预览环境 / 老前端）：直接按内容算
+        height = ui ? ui.chrome() + (ui._minPanel || UI_HEIGHT) + 8 : UI_HEIGHT + 46;
+      } else if (ui) {
+        const extra = (ui._uiHeight || UI_HEIGHT) - (ui._minPanel || UI_HEIGHT);
+        if (extra > 0) height = Math.max(0, height - extra);
+      }
+
+      const result = size || [width, height];
+      result[0] = width;
+      result[1] = height;
+      return result;
+    };
+
+    // prompt_text 接线 / 断线时刷新只读态
+    const originalConnChange = nodeType.prototype.onConnectionsChange;
+    nodeType.prototype.onConnectionsChange = function (type, index, connected, linkInfo, ioSlot) {
+      const result = originalConnChange?.apply(this, arguments);
+      const name = ioSlot?.name ?? this.inputs?.[index]?.name;
+      if (type === 1 && name === "prompt_text") {
+        this._pixlionUI?.syncPromptSource();
+      }
+      return result;
+    };
+
+    const originalConfigure = nodeType.prototype.onConfigure;
+    nodeType.prototype.onConfigure = function (info) {
+      const result = originalConfigure?.apply(this, arguments);
+      setTimeout(() => this._pixlionUI?.readState(), 0);
+      return result;
+    };
+
+    const originalRemoved = nodeType.prototype.onRemoved;
+    nodeType.prototype.onRemoved = function () {
+      this._pixlionUI = null;
+      return originalRemoved?.apply(this, arguments);
+    };
+
+    const originalExecuted = nodeType.prototype.onExecuted;
+    nodeType.prototype.onExecuted = function (message) {
+      const result = originalExecuted?.apply(this, arguments);
+      this._pixlionUI?.onExecuted(message);
+      return result;
+    };
+  },
+});
+
+})();
+(function () {
+/**
+ * PixLion 提示词节点 · 前端
+ *  - 大号 textarea，底边一条把手可拖高，节点跟着长
+ *  - 输入 @ 弹出素材菜单，每一项带缩略图（图片走 /view，视频抽帧走 /pixlion/media/thumb）
+ *  - 素材从上游「🦁 素材库」节点的 media_data widget 实时读取，
+ *    编号规则与素材库、后端 prompt_compile.tag_map() 三处保持一致
+ *
+ * 为什么读上游 widget 而不是等后端返回：@ 菜单要在输入时立刻出候选，
+ * 走一次后端往返太慢。素材清单在前端本来就有（media_data），直接读最省事。
+ */
+
+const { app } = window.comfyAPI.app;
+const { api } = window.comfyAPI.api;
+
+const NODE_CLASS = "PixLionPrompt";
+const STYLE_ID = "pixlion-prompt-style";
+
+const MODE_IMAGE = "image";
+const MODE_REFERENCE = "reference";
+const MODE_BY_LABEL = { "图生 / 首尾帧": MODE_IMAGE, "参考生视频": MODE_REFERENCE };
+// 图生模式最多两张：首帧、尾帧各一。具体是哪两张由素材库里的 role 决定（见 pickKeyframes）
+
+// 面板高度：PROMPT_H_MIN 必须与 CSS 里 .pp-ta 的 min-height 一致
+const PROMPT_H_MIN = 140;
+const PROMPT_H_MAX = 720;
+const UI_HEIGHT = 250;
+const H_KEY = "pixlionPromptBoxHeight";
+
+/* ---------------------------------------------------------------- 小工具 */
+
+const getWidget = (node, name) => node.widgets?.find((w) => w.name === name);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function mediaUrl(file) {
+  const parts = String(file || "").replace(/\\/g, "/").split("/");
+  const filename = parts.pop();
+  return api.apiURL(
+    `/view?filename=${encodeURIComponent(filename)}&subfolder=${encodeURIComponent(parts.join("/"))}&type=input`
+  );
+}
+
+function thumbUrl(item) {
+  const t = Number(item?.start) || 0;
+  return api.apiURL(
+    `/pixlion/media/thumb?file=${encodeURIComponent(item.file)}&kind=${item.kind}&t=${t.toFixed(2)}`
+  );
+}
+
+/** @ 菜单里那一小块预览图：图片用原图，视频用抽帧，音频给个音符。 */
+function previewHtml(item) {
+  const kind = String(item?.kind || "");
+  if (kind === "image") {
+    return `<span class="pp-thumb"><img loading="lazy" src="${esc(mediaUrl(item.file))}" alt=""></span>`;
+  }
+  if (kind === "video") {
+    return `<span class="pp-thumb"><img loading="lazy" src="${esc(thumbUrl(item))}" alt=""><i>▶</i></span>`;
+  }
+  return `<span class="pp-thumb audio">🎵</span>`;
+}
+
+/* ------------------------------------------------------------------ 样式 */
+
+function injectStyles() {
+  if (document.getElementById(STYLE_ID)) return;
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = `
+  .pp-root { display:flex; flex-direction:column; gap:7px; height:100%; padding:8px; box-sizing:border-box;
+    color:var(--fg-color,#222); font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden;
+    background:rgba(128,128,128,.07); border-radius:8px; }
+  .pp-root * { box-sizing:border-box; }
+  /* 作者样式里的 display 会盖掉 UA 的 [hidden]{display:none}，显式兜一层 */
+  .pp-root [hidden], .pp-at[hidden] { display:none !important; }
+  .pp-root button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid rgba(128,128,128,.45);
+    background:rgba(128,128,128,.10); color:inherit; padding:2px 8px; }
+  .pp-root button:hover { background:rgba(128,128,128,.22); }
+
+  /* 顶栏 */
+  .pp-head { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+  .pp-brand { font-weight:700; font-size:13px; white-space:nowrap; }
+  .pp-src { margin-left:auto; font-size:10.5px; color:#8a8a8a; white-space:nowrap;
+    background:rgba(128,128,128,.12); border-radius:5px; padding:1px 6px; }
+  .pp-src.bad { color:#c9873a; border:1px solid rgba(200,150,60,.42); background:rgba(200,150,60,.12); }
+  .pp-src em { font-style:normal; color:#3ee0d5; font-family:ui-monospace,Consolas,monospace; }
+
+  /* 文本框：边框放在 .pp-wrap 上，这样「引用胶囊」能待在框里面（和用户看到的参考节点一致） */
+  .pp-wrap { position:relative; flex:0 0 auto; display:flex; flex-direction:column; overflow:hidden;
+    border:1px solid rgba(128,128,128,.45); border-radius:8px; background:rgba(128,128,128,.14); }
+  .pp-wrap:focus-within { border-color:#4a90e2; box-shadow:0 0 0 2px rgba(74,144,226,.18); }
+  .pp-ta { display:block; width:100%; height:${PROMPT_H_MIN}px; min-height:${PROMPT_H_MIN}px;
+    max-height:${PROMPT_H_MAX}px; resize:none; overflow:auto; padding:7px 9px;
+    border:none; background:transparent; color:inherit; outline:none;
+    font:12.5px/1.6 ui-monospace,Consolas,"Courier New",monospace; }
+  .pp-ta::placeholder { color:#8a8a8a; }
+  .pp-grip { height:11px; margin-top:-3px; cursor:ns-resize; display:flex; align-items:center;
+    justify-content:center; touch-action:none; flex:0 0 auto; }
+  .pp-grip::before { content:""; width:44px; height:3px; border-radius:2px;
+    background:rgba(128,128,128,.45); transition:background .12s, width .12s; }
+  .pp-grip:hover::before, .pp-grip.on::before { background:#4a90e2; width:64px; }
+
+  /* @ 菜单
+     挂在 body 上而不是节点里：菜单要浮在文本框外面，留在节点里会被节点边界裁掉。
+     坐标按文本框的 rect 现算，下面放不下就翻到上方。 */
+  .pp-at { position:fixed; z-index:9999; max-height:320px; overflow:auto;
+    background:var(--comfy-menu-bg,var(--bg-color,#fff)); border:1px solid rgba(128,128,128,.5);
+    border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,.34); padding:4px;
+    box-sizing:border-box; font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .pp-at * { box-sizing:border-box; }
+  .pp-at-item { display:flex; gap:8px; align-items:center; padding:4px 6px; border-radius:6px; cursor:pointer; }
+  .pp-at-item.active, .pp-at-item:hover { background:rgba(74,144,226,.2); }
+  .pp-thumb { flex:0 0 auto; width:48px; height:34px; border-radius:5px; overflow:hidden; position:relative;
+    background:rgba(0,0,0,.34); border:1px solid rgba(128,128,128,.3); display:flex;
+    align-items:center; justify-content:center; font-size:15px; }
+  .pp-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pp-thumb i { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-style:normal; font-size:10px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); }
+  .pp-at-text { min-width:0; display:flex; flex-direction:column; gap:1px; line-height:1.35; }
+  .pp-at-line { display:flex; align-items:center; gap:6px; min-width:0; }
+  .pp-at-line b { font-family:ui-monospace,Consolas,monospace; color:#3ee0d5; font-size:11.5px; }
+  .pp-at-line code { font-family:ui-monospace,Consolas,monospace; font-size:10px; color:#8a8a8a; }
+  .pp-at-name { font-size:10.5px; color:#8a8a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pp-at-empty { padding:9px; font-size:11px; color:#8a8a8a; text-align:center; line-height:1.5; }
+
+  /* 框内的引用胶囊：缩略图 + @图N + 标签。
+     文字用青绿（#0ABAB5 系），和素材库那边「音频」按钮同一套色，图片/视频/音频靠缩略图区分。
+     纯 textarea 改不了单个词的颜色，所以引用信息用「胶囊」承载，不用给文字上色。 */
+  .pp-chips { display:flex; gap:5px; flex-wrap:wrap; padding:6px 7px; border-bottom:1px solid rgba(128,128,128,.18);
+    background:rgba(128,128,128,.06); }
+  .pp-chips:empty { display:none; }
+  .pp-chip { display:inline-flex; align-items:center; gap:5px; font-size:10.5px; line-height:1;
+    padding:2px 8px 2px 3px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(10,186,181,.55); background:rgba(10,186,181,.13); }
+  .pp-chip-th { flex:0 0 auto; width:17px; height:17px; border-radius:4px; overflow:hidden;
+    background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; font-size:10px; }
+  .pp-chip-th img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pp-chip b { font-family:ui-monospace,Consolas,monospace; font-weight:600; color:#3ee0d5; }
+  .pp-chip em { font-style:normal; color:#7f9a99; }
+  .pp-chip:hover { background:rgba(10,186,181,.28); border-color:rgba(10,186,181,.9); }
+
+  /* 底部：编译预览 + 选项 */
+  .pp-foot { display:flex; align-items:center; gap:10px; flex:0 0 auto; font-size:11px; color:#8a8a8a; }
+  .pp-foot label { display:flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  .pp-count { margin-left:auto; white-space:nowrap; }
+  .pp-out { flex:0 0 auto; font-size:10.5px; color:#8a8a8a; max-height:64px; overflow:auto;
+    white-space:pre-wrap; border-left:2px solid rgba(74,144,226,.5); padding-left:7px; }
+  .pp-out b { color:#2f7ad6; font-weight:600; }
+  `;
+  document.head.appendChild(style);
+}
+
+/* ------------------------------------------------------------------ 面板 */
+
+class PromptUI {
+  constructor(node, root) {
+    this.node = node;
+    this.root = root;
+    this.mention = { open: false, start: 0, list: [], active: 0 };
+    this.up = { items: [], mode: MODE_REFERENCE, connected: false, raw: "" };
+    this._uiHeight = UI_HEIGHT;
+    this.build();
+    this.readState();
+  }
+
+  get promptWidget() {
+    return getWidget(this.node, "prompt");
+  }
+
+  /* ------------------------------------------------------- 结构 */
+
+  build() {
+    this.root.className = "pp-root";
+    this.root.innerHTML = `
+      <div class="pp-head">
+        <span class="pp-brand">🦁 提示词</span>
+        <span class="pp-src bad"></span>
+      </div>
+      <div class="pp-wrap">
+        <div class="pp-chips"></div>
+        <textarea class="pp-ta" spellcheck="false"
+          placeholder="描述画面内容；输入 @ 引用素材库里的图片 / 视频 / 音频……"></textarea>
+        <div class="pp-at" hidden></div>
+      </div>
+      <div class="pp-grip" title="拖动调整高度，双击复原"></div>
+      <div class="pp-out" hidden></div>
+      <div class="pp-foot">
+        <label title="把「标签 = 文件名」的对照表追加到提示词末尾">
+          <input type="checkbox" class="pp-legend"> 追加素材清单</label>
+        <span class="pp-count"></span>
+      </div>`;
+
+    this.$src = this.root.querySelector(".pp-src");
+    this.$ta = this.root.querySelector(".pp-ta");
+    this.$at = this.root.querySelector(".pp-at");
+    this.$grip = this.root.querySelector(".pp-grip");
+    this.$chips = this.root.querySelector(".pp-chips");
+    this.$out = this.root.querySelector(".pp-out");
+    this.$legend = this.root.querySelector(".pp-legend");
+    this.$count = this.root.querySelector(".pp-count");
+
+    this.$ta.addEventListener("input", () => {
+      this.collapseDoubleSpace();
+      this.writePrompt();
+      this.updateMention();
+    });
+    this.$ta.addEventListener("click", () => this.updateMention());
+    this.$ta.addEventListener("blur", () => setTimeout(() => this.closeMention(), 140));
+    this.$ta.addEventListener("keydown", (e) => this.onPromptKey(e));
+    this.$ta.addEventListener("keyup", (e) => {
+      if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) this.updateMention();
+    });
+
+    this.$grip.addEventListener("pointerdown", (e) => this.onGripDown(e));
+    this.$grip.addEventListener("dblclick", () => this.setPromptHeight(0));
+
+    this.$chips.addEventListener("click", (e) => {
+      const chip = e.target.closest(".pp-chip");
+      if (!chip) return;
+      this.insertMention(chip.dataset.insert);
+    });
+
+    this.$legend.addEventListener("change", () => {
+      const w = getWidget(this.node, "append_legend");
+      if (w) w.value = !!this.$legend.checked;
+      this.node.setDirtyCanvas?.(true, false);
+    });
+
+    this.refreshUpstream();
+  }
+
+  /* ------------------------------------------------------- 状态读写 */
+
+  readState() {
+    if (this.promptWidget) this.$ta.value = this.promptWidget.value || "";
+    this.$legend.checked = !!getWidget(this.node, "append_legend")?.value;
+    const h = Number(this.node.properties?.[H_KEY]) || 0;
+    this.$ta.style.height = h > 0 ? `${clamp(h, PROMPT_H_MIN, PROMPT_H_MAX)}px` : `${PROMPT_H_MIN}px`;
+    this.refreshUpstream();
+    this.syncHeight();
+  }
+
+  writePrompt() {
+    if (this.promptWidget) this.promptWidget.value = this.$ta.value;
+    this.node.setDirtyCanvas?.(true, false);
+  }
+
+  /* ------------------------------------------------------- 上游素材库 */
+
+  /**
+   * 只做「顺线找上游 + 取 widget 值」，不解析 JSON。
+   * 这个方法每帧都会被 onDrawForeground 调一次，所以必须便宜。
+   */
+  probe() {
+    const empty = { node: null, raw: "", modeLabel: "" };
+    const input = this.node.inputs?.find((i) => i.name === "media");
+    const link = input?.link;
+    if (link === null || link === undefined || link === -1) return empty;
+
+    const graph = this.node.graph || app.graph;
+    let info = null;
+    if (typeof link === "object") info = link;
+    else if (graph?.links?.get) info = graph.links.get(link);
+    else if (graph?.links) info = graph.links[link];
+
+    const originId = info?.origin_id;
+    if (originId === undefined || originId === null) return empty;
+    const node = graph?.getNodeById?.(originId) || graph?._nodes_by_id?.[originId];
+    if (!node) return empty;
+
+    return {
+      node,
+      raw: String(getWidget(node, "media_data")?.value ?? ""),
+      modeLabel: String(getWidget(node, "mode")?.value ?? ""),
+    };
+  }
+
+  /**
+   * 刷新上游快照。@ 菜单打开时、连线变化时、以及画布重绘时调用；
+   * 用 raw 字符串做幂等判断（widget.value 变化时是新字符串，引用比较就够），
+   * 上游没变就不解析 JSON、不动 DOM。
+   */
+  refreshUpstream() {
+    const p = this.probe();
+    if (p.node === this._upNode && p.raw === this._upRaw && p.modeLabel === this._upModeLabel) return;
+    this._upNode = p.node;
+    this._upRaw = p.raw;
+    this._upModeLabel = p.modeLabel;
+
+    let parsed = [];
+    try {
+      const data = JSON.parse(p.raw || "[]");
+      parsed = Array.isArray(data) ? data : data?.items || [];
+    } catch {
+      parsed = [];
+    }
+    this.up = {
+      connected: !!p.node,
+      mode: MODE_BY_LABEL[p.modeLabel] || MODE_REFERENCE,
+      items: parsed
+        .filter((it) => it && it.file && it.kind)
+        .map((it) => ({
+          id: it.id || `${it.kind}:${it.file}`,
+          kind: it.kind,
+          file: it.file,
+          name: it.name || String(it.file).split("/").pop(),
+          start: Number(it.start) || 0,
+          keepAudio: it.keepAudio !== false,
+          hasAudio: !!it.hasAudio,
+        })),
+    };
+    this.renderSource();
+  }
+
+  renderSource() {
+    const { items, connected, mode } = this.up;
+    if (!connected) {
+      this.$src.classList.add("bad");
+      this.$src.textContent = "未接素材库 · @ 不可用";
+    } else {
+      const images = items.filter((i) => i.kind === "image");
+      const videos = items.filter((i) => i.kind === "video");
+      const audios = items.filter((i) => i.kind === "audio");
+      let usable = images.length + videos.length + audios.length;
+      let extra = "";
+      if (mode === MODE_IMAGE) {
+        const { first, last } = this.pickKeyframes();
+        usable = (first ? 1 : 0) + (last ? 1 : 0);
+        const rest = images.length - usable;
+        extra = rest > 0 ? `（${rest} 张没设首尾帧，不参与）` : "";
+      }
+      this.$src.classList.toggle("bad", usable === 0);
+      this.$src.innerHTML =
+        usable === 0
+          ? "已接素材库 · 里面还没有素材"
+          : `已接素材库 <em>${usable}</em> 个可用` + extra;
+    }
+    this.renderChips();
+  }
+
+  /* ------------------------------------------------------- 编号（与后端一致） */
+
+  /** 和后端 `pick_keyframes()` 同一套规则：先看 role，都没标才回落成前两张。 */
+  pickKeyframes() {
+    const images = this.up.items.filter((i) => i.kind === "image");
+    const first = images.find((i) => i.role === "first") || null;
+    const last = images.find((i) => i.role === "last") || null;
+    if (first || last) return { first, last, auto: false };
+    return { first: images[0] || null, last: images[1] || null, auto: true };
+  }
+
+  tags() {
+    const map = new Map();
+    const images = this.up.items.filter((i) => i.kind === "image");
+
+    if (this.up.mode === MODE_IMAGE) {
+      const { first, last, auto } = this.pickKeyframes();
+      const picked = [first, last].filter(Boolean);
+      picked.forEach((it, i) => {
+        map.set(it.id, {
+          short: `@图${i + 1}`,
+          role: it === first ? "首帧" : "尾帧",
+          autoRole: auto,
+          tag: "",
+          noTag: true,
+          item: it,
+        });
+      });
+      images
+        .filter((it) => !picked.some((p) => p.id === it.id))
+        .forEach((it) => map.set(it.id, { short: "", tag: "", noTag: true, over: true, item: it }));
+      this.up.items
+        .filter((i) => i.kind !== "image")
+        .forEach((it) => map.set(it.id, { short: "", tag: "", noTag: true, unused: true, item: it }));
+      return map;
+    }
+
+    const videos = this.up.items.filter((i) => i.kind === "video");
+    const audios = this.up.items.filter((i) => i.kind === "audio");
+    let audio = 0;
+    images.forEach((it, i) => map.set(it.id, { tag: `<Picture ${i + 1}>`, short: `@图${i + 1}`, item: it }));
+    videos.forEach((it, i) => {
+      const entry = { tag: `<Video ${i + 1}>`, short: `@视频${i + 1}`, item: it };
+      if (it.keepAudio && it.hasAudio) {
+        audio += 1;
+        entry.audioTag = `<Audio ${audio}>`;
+        entry.audioShort = `@视频${i + 1}原声`;
+      }
+      map.set(it.id, entry);
+    });
+    audios.forEach((it) => {
+      audio += 1;
+      map.set(it.id, { tag: `<Audio ${audio}>`, short: `@音频${audio}`, isAudio: true, item: it });
+    });
+    return map;
+  }
+
+  mentionEntries() {
+    const map = this.tags();
+    const list = [];
+    for (const item of this.up.items) {
+      const entry = map.get(item.id);
+      if (!entry?.short) continue;
+      list.push({
+        insert: entry.short,
+        tag: entry.tag || entry.role || "不参与",
+        name: item.name,
+        kind: item.kind,
+        item,
+      });
+      if (entry.audioShort) {
+        list.push({
+          insert: entry.audioShort,
+          tag: entry.audioTag,
+          name: `${item.name} 的原声`,
+          kind: "audio",
+          item,
+        });
+      }
+    }
+    return list;
+  }
+
+  /** 胶囊里那颗 17px 小图：图片走 /view、视频抽帧、音频用 🎵。拉不到图也不至于空一块。 */
+  chipThumb(item) {
+    const kind = String(item?.kind || "");
+    if (kind === "image" && item.file) return `<img loading="lazy" src="${esc(mediaUrl(item.file))}" alt="">`;
+    if (kind === "video" && item.file) return `<img loading="lazy" src="${esc(thumbUrl(item))}" alt="">`;
+    return "🎵";
+  }
+
+  renderChips() {
+    const list = this.mentionEntries();
+    this.$chips.innerHTML = list
+      .map(
+        (e) => `<span class="pp-chip" data-insert="${esc(e.insert)}"
+             title="${esc(e.name)} → ${esc(e.tag)}"><span class="pp-chip-th">${this.chipThumb(e.item)}</span><b>${esc(
+          e.insert
+        )}</b><em>${esc(e.tag)}</em></span>`
+      )
+      .join("");
+    this.$count.textContent = list.length ? `${list.length} 个引用可用` : "";
+    // chips 行数会变，高度得跟着重量一次（推迟一帧，避开正在进行的绘制）
+    this.queueHeightSync();
+  }
+
+  queueHeightSync() {
+    if (this._hSync) return;
+    this._hSync = requestAnimationFrame(() => {
+      this._hSync = 0;
+      this.syncHeight();
+    });
+  }
+
+  /* ------------------------------------------------------- @ 菜单 */
+
+  /** 把菜单挪到 body 上（只做一次），这样不会被节点边界裁掉。 */
+  attachMenu() {
+    if (this.$at.parentElement === document.body) return;
+    document.body.appendChild(this.$at);
+  }
+
+  /** 按文本框位置算菜单坐标，下面放不下就翻到上方。 */
+  positionMenu() {
+    const box = this.$ta.getBoundingClientRect();
+    const menu = this.$at;
+    menu.style.left = `${Math.round(box.left + 6)}px`;
+    menu.style.width = `${Math.round(Math.max(220, box.width - 12))}px`;
+    const height = Math.min(320, menu.scrollHeight || 320);
+    const below = box.bottom + 6;
+    const above = box.top - 6 - height;
+    menu.style.top = below + height > window.innerHeight - 8 && above > 8
+      ? `${Math.round(above)}px`
+      : `${Math.round(below)}px`;
+  }
+
+  detachMenu() {
+    this.$at?.remove();
+  }
+
+  updateMention() {
+    this.refreshUpstream();
+    this.attachMenu();
+
+    if (!this.up.connected) {
+      this.mention = { open: true, start: this.$ta.selectionStart ?? 0, list: [], active: 0 };
+      this.$at.hidden = false;
+      this.$at.innerHTML =
+        `<div class="pp-at-empty">还没接素材库。<br>把「🦁 素材库」的 素材库 输出接到本节点的 media，@ 才能用。</div>`;
+      this.positionMenu();
+      return;
+    }
+
+    const caret = this.$ta.selectionStart ?? 0;
+    const before = this.$ta.value.slice(0, caret);
+    const match = before.match(/@([^\s@]{0,12})$/);
+    if (!match) return this.closeMention();
+
+    const keyword = match[1].toLowerCase();
+    const all = this.mentionEntries();
+    const list = all.filter(
+      (e) =>
+        !keyword ||
+        e.insert.toLowerCase().includes(keyword) ||
+        e.tag.toLowerCase().includes(keyword) ||
+        String(e.name).toLowerCase().includes(keyword) ||
+        (keyword.startsWith("图") && e.kind === "image") ||
+        (keyword.startsWith("视频") && e.kind === "video") ||
+        (keyword.startsWith("音") && e.kind === "audio")
+    );
+    if (!list.length) return this.closeMention();
+
+    this.mention = { open: true, start: caret - match[0].length, list, active: 0 };
+    this.$at.hidden = false;
+    this.renderMention();
+  }
+
+  renderMention() {
+    const { list, active } = this.mention;
+    if (!list.length) {
+      const el = this.$at.querySelector(".pp-at-item.active");
+      el?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    this.$at.innerHTML = list
+      .map(
+        (e, i) => `<div class="pp-at-item${i === active ? " active" : ""}" data-i="${i}">
+          ${previewHtml(e.item)}
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>${esc(e.insert)}</b><code>${esc(e.tag)}</code></span>
+            <span class="pp-at-name">${esc(e.name)}</span>
+          </span>
+        </div>`
+      )
+      .join("");
+    this.$at.querySelectorAll(".pp-at-item").forEach((el) => {
+      el.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        this.chooseMention(Number(el.dataset.i));
+      });
+    });
+    const activeEl = this.$at.querySelector(".pp-at-item.active");
+    activeEl?.scrollIntoView({ block: "nearest" });
+    this.positionMenu();
+  }
+
+  closeMention() {
+    this.mention.open = false;
+    this.$at.hidden = true;
+  }
+
+  /** 光标前出现连续两个空格时合并成一个（选中 @ 时已自动补了尾空格）。 */
+  collapseDoubleSpace() {
+    const ta = this.$ta;
+    const pos = ta.selectionStart;
+    const v = ta.value;
+    if (pos === null || pos < 2) return;
+    if (v[pos - 1] !== " " || v[pos - 2] !== " ") return;
+    ta.value = v.slice(0, pos - 1) + v.slice(pos);
+    ta.setSelectionRange(pos - 1, pos - 1);
+  }
+
+  chooseMention(index) {
+    const entry = this.mention.list[index];
+    if (!entry) return;
+    const caret = this.$ta.selectionStart ?? this.$ta.value.length;
+    const head = this.$ta.value.slice(0, this.mention.start);
+    const tail = this.$ta.value.slice(caret);
+    const inserted = entry.insert + (/^\s/.test(tail) ? "" : " ");
+    this.$ta.value = head + inserted + tail;
+    const pos = (head + inserted).length;
+    this.$ta.setSelectionRange(pos, pos);
+    this.$ta.focus();
+    this.writePrompt();
+    this.closeMention();
+  }
+
+  insertMention(text) {
+    if (!text) return;
+    const caret = this.$ta.selectionStart ?? this.$ta.value.length;
+    const head = this.$ta.value.slice(0, caret);
+    const tail = this.$ta.value.slice(caret);
+    const pad = head && !/\s$/.test(head) ? " " : "";
+    const inserted = pad + text + (/^\s/.test(tail) ? "" : " ");
+    this.$ta.value = head + inserted + tail;
+    const pos = (head + inserted).length;
+    this.$ta.setSelectionRange(pos, pos);
+    this.$ta.focus();
+    this.writePrompt();
+  }
+
+  onPromptKey(event) {
+    // 不要把按键冒泡到 canvas，否则会触发工作流快捷键
+    event.stopPropagation();
+    if (this.mention.open && this.mention.list.length) {
+      const count = this.mention.list.length;
+      if (event.key === "ArrowDown") {
+        this.mention.active = (this.mention.active + 1) % count;
+        this.renderMention();
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        this.mention.active = (this.mention.active - 1 + count) % count;
+        this.renderMention();
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        this.chooseMention(this.mention.active);
+        event.preventDefault();
+        return;
+      }
+    }
+    if (event.key === "Escape") {
+      if (this.mention.open) {
+        this.closeMention();
+        event.preventDefault();
+        return;
+      }
+      this.$ta.blur();
+    }
+  }
+
+  /* ------------------------------------------------------- 高度 */
+
+  onGripDown(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const startY = event.clientY;
+    const startH = this.$ta.offsetHeight || PROMPT_H_MIN;
+    this.$grip.classList.add("on");
+
+    const onMove = (ev) => {
+      this.setPromptHeight(startH + (ev.clientY - startY), { save: false });
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      this.$grip.classList.remove("on");
+      this.setPromptHeight(this.$ta.offsetHeight);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
+
+  /** height 传 0 表示还原成 CSS 默认高度。 */
+  setPromptHeight(height, opts = {}) {
+    const want = Number(height) || 0;
+    this.$ta.style.height = want > 0 ? `${clamp(want, PROMPT_H_MIN, PROMPT_H_MAX)}px` : `${PROMPT_H_MIN}px`;
+    if (opts.save !== false) {
+      this.node.properties = this.node.properties || {};
+      this.node.properties[H_KEY] = want > 0 ? Math.round(this.$ta.offsetHeight) : 0;
+    }
+    this.syncHeight();
+  }
+
+  /**
+   * 面板的真实内容高度。
+   * 不能用常量：chips 会随素材数量换成 2~4 行，节点窄了又换行更多，
+   * 写死高度就会把底部「追加素材清单」那行裁掉。这里直接量各子块。
+   */
+  contentHeight() {
+    const root = this.root;
+    if (!root?.children?.length) return UI_HEIGHT;
+    const cs = getComputedStyle(root);
+    const gap = parseFloat(cs.rowGap) || 0;
+    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    let h = 0;
+    let n = 0;
+    for (const el of root.children) {
+      if (el.hidden || !el.offsetHeight) continue;
+      h += el.offsetHeight;
+      n += 1;
+    }
+    if (!n) return UI_HEIGHT;
+    return Math.ceil(h + gap * (n - 1) + pad + 1);
+  }
+
+  /** DOM 面板在节点里的纵向起点：标题栏 + 插槽那一段，取布局后的 last_y 最准。 */
+  chrome() {
+    const y = getWidget(this.node, "pp_ui")?.last_y;
+    return Number.isFinite(y) && y > 0 ? y + 6 : 40;
+  }
+
+  ensureFit() {
+    const need = this.chrome() + (this._uiHeight || UI_HEIGHT);
+    if ((this.node.size?.[1] || 0) + 0.5 < need) {
+      this.node.setSize([this.node.size?.[0] || 460, need]);
+      this.node.setDirtyCanvas?.(true, false);
+    }
+  }
+
+  syncHeight() {
+    const need = Math.max(UI_HEIGHT, this.contentHeight());
+    const delta = Math.round(need - this._uiHeight);
+    if (Math.abs(delta) >= 4) {
+      this._uiHeight = Math.round(need);
+      const node = this.node;
+      const width = node.size?.[0] || 460;
+      node.setSize([width, Math.max(UI_HEIGHT, (node.size?.[1] || 0) + delta)]);
+      node.setDirtyCanvas?.(true, false);
+    }
+    this.ensureFit();
+  }
+
+  /* ------------------------------------------------------- 执行回显 */
+
+  onExecuted(message) {
+    const prompt = message?.compiled_prompt?.[0] ?? message?.compiled_prompt;
+    const summary = message?.summary?.[0] ?? message?.summary;
+    if (prompt) {
+      this.$out.hidden = false;
+      this.$out.innerHTML = `<b>编译：</b>${esc(prompt)}`;
+      this.$out.title = summary ? `${summary}\n\n${prompt}` : String(prompt);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ 注册 */
+
+app.registerExtension({
+  name: "PixLion.H3max.Prompt",
+  async beforeRegisterNodeDef(nodeType, nodeData) {
+    if (nodeData.name !== NODE_CLASS) return;
+
+    const originalCreated = nodeType.prototype.onNodeCreated;
+    nodeType.prototype.onNodeCreated = function () {
+      const result = originalCreated?.apply(this, arguments);
+      injectStyles();
+
+      // 原生 widget 只作为数据载体，界面由 DOM 面板接管
+      for (const name of ["prompt", "append_legend"]) {
+        const widget = getWidget(this, name);
+        if (!widget) continue;
+        widget.computeSize = () => [0, -4];
+        widget.hidden = true;
+      }
+
+      const root = document.createElement("div");
+      const domWidget = this.addDOMWidget("pp_ui", "pp_ui", root, {
+        hideOnZoom: false,
+        getMinHeight: () => this._pixlionPrompt?._uiHeight || UI_HEIGHT,
+        getValue: () => "",
+        setValue: () => {},
+        serialize: false,
+      });
+      domWidget.computeSize = (width) => [width, (this._pixlionPrompt?._uiHeight || UI_HEIGHT) + 8];
+
+      this._pixlionPrompt = new PromptUI(this, root);
+      const width = Math.max(this.size?.[0] || 0, 460);
+      const need = Math.max(UI_HEIGHT, this._pixlionPrompt.contentHeight());
+      this._pixlionPrompt._uiHeight = need;
+      this.setSize([width, Math.max(this.size?.[1] || 0, need + 40)]);
+      // 插槽数量和 chips 行数都要等首次布局才知道，布局完再校一次
+      requestAnimationFrame(() => this._pixlionPrompt?.syncHeight());
+      setTimeout(() => {
+        this._pixlionPrompt?.syncHeight();
+        this._pixlionPrompt?.ensureFit();
+      }, 60);
+      return result;
+    };
+
+    // 接线 / 断线后重新读上游素材
+    const originalConnChange = nodeType.prototype.onConnectionsChange;
+    nodeType.prototype.onConnectionsChange = function (type, index, connected, linkInfo, ioSlot) {
+      const result = originalConnChange?.apply(this, arguments);
+      const name = ioSlot?.name ?? this.inputs?.[index]?.name;
+      if (type === 1 && name === "media") this._pixlionPrompt?.refreshUpstream();
+      return result;
+    };
+
+    // 上游素材增删不会触发本节点的任何回调，靠重绘时比对 media_data 字符串兜住
+    const originalDraw = nodeType.prototype.onDrawForeground;
+    nodeType.prototype.onDrawForeground = function (ctx) {
+      this._pixlionPrompt?.refreshUpstream();
+      return originalDraw?.apply(this, arguments);
+    };
+
+    const originalConfigure = nodeType.prototype.onConfigure;
+    nodeType.prototype.onConfigure = function (info) {
+      const result = originalConfigure?.apply(this, arguments);
+      setTimeout(() => this._pixlionPrompt?.readState(), 0);
+      return result;
+    };
+
+    const originalRemoved = nodeType.prototype.onRemoved;
+    nodeType.prototype.onRemoved = function () {
+      // @ 菜单挂在 body 上，删节点时要自己收走，不然会留在页面上
+      this._pixlionPrompt?.detachMenu();
+      this._pixlionPrompt = null;
+      return originalRemoved?.apply(this, arguments);
+    };
+
+    const originalExecuted = nodeType.prototype.onExecuted;
+    nodeType.prototype.onExecuted = function (message) {
+      const result = originalExecuted?.apply(this, arguments);
+      this._pixlionPrompt?.onExecuted(message);
+      return result;
+    };
+  },
+});
+
+})();
+
+/* ---------------- 挂节点 ---------------- */
+const MODELS = [{"id": "i1", "kind": "image", "file": "pixlion_media/a.png", "name": "8e2c880e_camera_01.png", "width": 1024, "height": 1024, "role": "first"}, {"id": "i2", "kind": "image", "file": "pixlion_media/b.png", "name": "ComfyUI_00001_lrzyk.png", "width": 832, "height": 1216}, {"id": "i3", "kind": "image", "file": "pixlion_media/c.png", "name": "ComfyUI_00001_rzqer.png", "width": 1344, "height": 768, "role": "last"}, {"id": "i4", "kind": "image", "file": "pixlion_media/d.png", "name": "ComfyUI_00001_xdudd.png", "width": 1024, "height": 1024}, {"id": "a1", "kind": "audio", "file": "pixlion_media/voice_01.wav", "name": "voice_01.wav", "duration": 3.0, "start": 0.5, "end": 2.0, "hasAudio": true}, {"id": "v1", "kind": "video", "file": "pixlion_media/clip_01.mp4", "name": "MiniMax_H3_00001_pitpc.mp4", "duration": 4.02, "start": 0.0, "end": 2.0, "hasAudio": true, "keepAudio": true}];
+const PROMPT_TEXT = "参考 @图1 的女孩在 @图2 的房间里走动，动作参考 @视频1，环境声用 @视频1原声，音色用 @音频1。";
+const MEDIA_JSON = JSON.stringify({ version: 1, items: MODELS });
+
+function mount(node, host, offset) {
+  node.setDirtyCanvas = () => {};
+  node.setSize = (size) => {
+    node.size = size;
+    // 真 ComfyUI 里节点变高，DOM 面板跟着变高；假环境里手动同步 host 高度才能如实预览
+    host.style.height = Math.max(120, size[1] - offset) + "px";
+  };
+  node.properties = node.properties || {};
+  node.addDOMWidget = (name, type, el) => {
+    el.style.width = "100%";
+    el.style.height = "100%";
+    host.appendChild(el);
+    return { computeSize: null };
+  };
+  return node;
+}
+
+function buildBox(hostId, mode) {
+  const host = document.getElementById(hostId);
+  const ext = extensions.find((e) => e.name === "PixLion.H3max");
+  if (!ext) { host.textContent = "扩展未注册"; return; }
+  function NodeType() {}
+  const widgets = [
+    { name: "mode", value: mode, options: { values: ["图生 / 首尾帧", "参考生视频"] } },
+    { name: "video_max_edge", value: 1280 },
+    { name: "append_legend", value: false },
+    { name: "prompt", value: "" },
+    { name: "media_data", value: MEDIA_JSON },
+  ];
+  ext.beforeRegisterNodeDef(NodeType, { name: "PixLionMediaBox" }).then(() => {
+    const node = mount(new NodeType(), host, 46);
+    node.widgets = widgets;
+    node.inputs = [{ name: "prompt_text", link: null }];
+    node.size = [500, 546];
+    node.onNodeCreated();
+    // 自检要拿到实例去模拟拖拽缩放
+    window.__BOX = window.__BOX || {};
+    window.__BOX[mode] = node;
+  });
+}
+
+function buildPrompt(hostId) {
+  const host = document.getElementById(hostId);
+  const ext = extensions.find((e) => e.name === "PixLion.H3max.Prompt");
+  if (!ext) { host.textContent = "扩展未注册"; return null; }
+  function NodeType() {}
+  const widgets = [
+    { name: "append_legend", value: false },
+    { name: "prompt", value: PROMPT_TEXT },
+  ];
+  // 假的素材库上游，让节点能顺着 media 连线读到素材清单
+  const upstream = {
+    id: 902,
+    widgets: [
+      { name: "mode", value: "参考生视频" },
+      { name: "media_data", value: MEDIA_JSON },
+    ],
+  };
+  const p = ext.beforeRegisterNodeDef(NodeType, { name: "PixLionPrompt" }).then(() => {
+    const node = mount(new NodeType(), host, 40);
+    node.widgets = widgets;
+    node.inputs = [{ name: "media", link: 7 }];
+    node.size = [470, 100];  // 初始给个小数，让 onNodeCreated 用算出来的高度
+    node.graph = { links: { 7: { origin_id: 902 } }, getNodeById: (id) => (id === 902 ? upstream : null) };
+    node.onNodeCreated();
+    return node;
+  });
+  return p;
+}
+
+buildBox("host-ref", "参考生视频");
+buildBox("host-img", "图生 / 首尾帧");
+
+/* ---------------- 自检 ---------------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const boxNode = await buildPrompt("host-prompt");
+  await sleep(260);
+  const ui = boxNode._pixlionPrompt;
+
+  // 打开 @ 菜单，看看候选和缩略图
+  ui.$ta.focus();
+  ui.$ta.value = PROMPT_TEXT + " @";
+  ui.$ta.setSelectionRange(ui.$ta.value.length, ui.$ta.value.length);
+  ui.updateMention();
+  await sleep(80);
+
+  const items = ui.$at.querySelectorAll(".pp-at-item").length;
+  const thumbs = ui.$at.querySelectorAll(".pp-thumb img").length;
+  const firstTag = ui.$at.querySelector(".pp-at-item b")?.textContent || "";
+
+  // 拖高文本框，看节点是否跟着长
+  const before = boxNode.size[1];
+  ui.setPromptHeight(240, { save: false });
+  const grown = boxNode.size[1];
+  ui.setPromptHeight(0, { save: false });
+  const back = boxNode.size[1];
+
+  // 素材库那边：提示词区应该默认隐藏
+  const refRoot = document.querySelector("#host-ref .pl-root");
+  const promptHidden = !!refRoot?.querySelector(".pl-prompt")?.hidden;
+  const note = refRoot?.querySelector(".pl-note")?.textContent || "";
+
+  // 首尾帧角标：图生模式每张图都有，其中 2 张是「自动」（虚线空心）
+  const hostImg = document.getElementById("host-img");
+  const roleTags = hostImg.querySelectorAll(".pl-role").length;
+  const roleAuto = hostImg.querySelectorAll(".pl-role.auto").length;
+
+  // 缩放：节点拉高后面板应该跟着长（以前 _uiHeight 写死，底下留一大块空白）
+  const imgNode = (window.__BOX || {})["图生 / 首尾帧"];
+  const imgUI = imgNode?._pixlionUI;
+  const panelBefore = imgUI?._uiHeight || 0;
+  imgNode?.setSize([500, 940]);
+  imgUI?.syncPanel();
+  const panelAfter = imgUI?._uiHeight || 0;
+  // 拖大之后，computeSize 交出去的高度必须还是「内容最小高度」，否则节点会被锁死拖不回去
+  const minH = Math.round(imgNode?.computeSize?.()?.[1] ?? -1);
+  imgNode?.setSize([500, 546]);
+  imgUI?.syncPanel();
+
+  window.__SELFCHECK__ = {
+    menuItems: items,
+    menuThumbs: thumbs,
+    firstTag,
+    promptGrew: grown - before,
+    promptBack: back === before,
+    boxPromptHidden: promptHidden,
+    boxNote: note.slice(0, 12),
+    roleTags,
+    roleAuto,
+    panelGrew: panelAfter - panelBefore,
+    panelBack: (imgUI?._uiHeight || 0) === panelBefore,
+    minH,
+  };
+  document.title = "SELFCHECK " + JSON.stringify(window.__SELFCHECK__);
+})();
+</script>
+
+
+<div class="pp-at" style="left: 1092px; width: 438px; top: 353px;"><div class="pp-at-item active" data-i="0">
+          <span class="pp-thumb"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span>
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>@图1</b><code>&lt;Picture 1&gt;</code></span>
+            <span class="pp-at-name">8e2c880e_camera_01.png</span>
+          </span>
+        </div><div class="pp-at-item" data-i="1">
+          <span class="pp-thumb"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span>
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>@图2</b><code>&lt;Picture 2&gt;</code></span>
+            <span class="pp-at-name">ComfyUI_00001_lrzyk.png</span>
+          </span>
+        </div><div class="pp-at-item" data-i="2">
+          <span class="pp-thumb"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span>
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>@图3</b><code>&lt;Picture 3&gt;</code></span>
+            <span class="pp-at-name">ComfyUI_00001_rzqer.png</span>
+          </span>
+        </div><div class="pp-at-item" data-i="3">
+          <span class="pp-thumb"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(120%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(175%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2290%22%20cy%3D%2245%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""></span>
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>@图4</b><code>&lt;Picture 4&gt;</code></span>
+            <span class="pp-at-name">ComfyUI_00001_xdudd.png</span>
+          </span>
+        </div><div class="pp-at-item" data-i="4">
+          <span class="pp-thumb audio">🎵</span>
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>@音频2</b><code>&lt;Audio 2&gt;</code></span>
+            <span class="pp-at-name">voice_01.wav</span>
+          </span>
+        </div><div class="pp-at-item" data-i="5">
+          <span class="pp-thumb"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(140%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(195%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2265%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""><i>▶</i></span>
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>@视频1</b><code>&lt;Video 1&gt;</code></span>
+            <span class="pp-at-name">MiniMax_H3_00001_pitpc.mp4</span>
+          </span>
+        </div><div class="pp-at-item" data-i="6">
+          <span class="pp-thumb"><img loading="lazy" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22135%22%3E%0A%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22hsl(140%2C52%25%2C60%25)%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(195%2C44%25%2C26%25)%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22180%22%20height%3D%22135%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2265%22%20r%3D%2226%22%20fill%3D%22rgba(255%2C255%2C255%2C.30)%22%2F%3E%0A%20%20%3C%2Fsvg%3E" alt=""><i>▶</i></span>
+          <span class="pp-at-text">
+            <span class="pp-at-line"><b>@视频1原声</b><code>&lt;Audio 1&gt;</code></span>
+            <span class="pp-at-name">MiniMax_H3_00001_pitpc.mp4 的原声</span>
+          </span>
+        </div></div></body></html>

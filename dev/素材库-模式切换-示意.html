@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>素材库 · 模式切换示意</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1440px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.055) 1px, transparent 1px) 0 0/22px 22px,
+      #171717;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    color: #d8d8d8;
+    padding: 34px 0 26px 34px;
+  }
+  .explainer {
+    border: 1px solid rgba(200,150,60,.26); border-radius: 8px;
+    background: rgba(200,150,60,.07); padding: 6px 8px;
+    font-size: 10.5px; line-height: 1.6; color: #c9ac7c;
+  }
+  .explainer b { color: #e6cd9c; }
+  .stage { display: flex; gap: 26px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 9px; }
+  .col-tag {
+    font-size: 11.5px; color: #7f8b98; padding-left: 3px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .col-tag b { color: #cfe3f7; font-size: 12px; }
+  .col-tag i {
+    width: 6px; height: 6px; border-radius: 50%; background: #4a90e2; display: inline-block;
+  }
+  .col-tag i.gray { background: #6b6b6b; }
+
+  .node {
+    width: 666px; border-radius: 10px; overflow: hidden;
+    background: #232323;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 22px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.3);
+  }
+  .titlebar {
+    height: 38px; display: flex; align-items: center; gap: 8px;
+    padding: 0 11px; background: linear-gradient(#303030, #2a2a2a);
+    border-bottom: 1px solid rgba(0,0,0,.55);
+    font-size: 12.5px; font-weight: 600; color: #eee;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #777; }
+  .titlebar .spacer { flex: 1; }
+  .out { display: flex; align-items: center; gap: 5px; font-weight: 500; font-size: 11px; color: #bbb; }
+  .out i { width: 8px; height: 8px; border-radius: 50%; background: #5ac36a; display: inline-block; }
+  .out i.blue { background: #4a90e2; }
+
+  .panel { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* 模式切换条 */
+  .modebar {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(255,255,255,.08); border-radius: 8px;
+    background: rgba(255,255,255,.028); padding: 6px 8px;
+  }
+  .modeswitch { display: flex; background: rgba(128,128,128,.16); border-radius: 7px; padding: 2px; }
+  .modeswitch span {
+    font-size: 11px; padding: 3px 10px; border-radius: 5px; color: #9a9a9a;
+    white-space: nowrap;
+  }
+  .modeswitch span.on {
+    background: #3b6fa8; color: #f2f8ff; font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  .modeswitch span.on.ref { background: #3f7a5a; }
+  .backend {
+    margin-left: auto; font: 10px/1.3 ui-monospace, Consolas, monospace;
+    color: #7f8b98; background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.09); border-radius: 5px; padding: 2px 6px;
+    white-space: nowrap;
+  }
+  .backend b { color: #9ecbff; font-weight: 400; }
+
+  .section {
+    border: 1px solid rgba(255,255,255,.07);
+    background: rgba(255,255,255,.025);
+    border-radius: 9px;
+    padding: 7px 8px 8px;
+  }
+  .section.off { background: rgba(255,255,255,.012); border-color: rgba(255,255,255,.045); }
+  .sec-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .sec-title { font-size: 11.5px; font-weight: 700; color: #ddd; }
+  .section.off .sec-title { color: #7a7a7a; }
+  .sec-count { font-size: 10px; color: #777; font-variant-numeric: tabular-nums; }
+  .sec-desc { font-size: 10px; color: #6f6f6f; }
+  .add {
+    margin-left: auto; font-size: 10.5px; color: #b9d4f5;
+    border: 1px solid rgba(74,144,226,.42);
+    background: rgba(74,144,226,.10);
+    border-radius: 6px; padding: 2px 7px; cursor: default;
+  }
+  .off-tag {
+    margin-left: auto; font-size: 10px; color: #8a8a8a;
+    border: 1px solid rgba(255,255,255,.10); border-radius: 6px; padding: 2px 7px;
+    background: rgba(255,255,255,.03);
+  }
+  .row { display: flex; gap: 7px; overflow: hidden; }
+  .dim { opacity: .34; }
+
+  .img-card { width: 92px; flex: 0 0 92px; position: relative; }
+  .img-thumb {
+    position: relative; width: 92px; height: 74px; border-radius: 7px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.10);
+    background: linear-gradient(135deg, #6a4c93, #2d1b45);
+  }
+  .img-thumb .art {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,.48), transparent 26%),
+      radial-gradient(circle at 68% 45%, rgba(255,180,120,.55), transparent 38%),
+      linear-gradient(150deg, #7d5aa6 0%, #3b2358 58%, #1d142c 100%);
+  }
+  .img-thumb .art.b {
+    background:
+      radial-gradient(circle at 40% 30%, rgba(255,255,255,.35), transparent 22%),
+      radial-gradient(circle at 65% 62%, rgba(255,120,180,.48), transparent 36%),
+      linear-gradient(160deg, #2a3b60 0%, #1d2b47 52%, #101725 100%);
+  }
+  .img-thumb .art.c {
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255,230,180,.55), transparent 24%),
+      radial-gradient(circle at 72% 58%, rgba(255,150,80,.42), transparent 34%),
+      linear-gradient(145deg, #6b3b2c 0%, #3e231e 55%, #1c1210 100%);
+  }
+  .img-thumb .art.d {
+    background:
+      radial-gradient(circle at 38% 35%, rgba(200,240,255,.45), transparent 26%),
+      radial-gradient(circle at 70% 66%, rgba(80,190,255,.40), transparent 38%),
+      linear-gradient(155deg, #1d4a5c 0%, #14303d 58%, #0c1a21 100%);
+  }
+  .tag {
+    position: absolute; left: 4px; top: 4px;
+    font: 9.5px/1.2 ui-monospace, Consolas, monospace;
+    color: #cfe6ff; background: rgba(10,20,32,.78);
+    border: 1px solid rgba(120,190,255,.32);
+    border-radius: 999px; padding: 1px 5px;
+  }
+  .del {
+    position: absolute; right: 4px; top: 4px;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: rgba(20,20,20,.78); color: #ddd;
+    font-size: 10.5px; line-height: 14px; text-align: center;
+    border: 1px solid rgba(255,255,255,.16);
+  }
+  .kf {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    font-size: 9.5px; text-align: center; padding: 1px 0;
+    color: #dff0ff; background: rgba(52,110,175,.82);
+    letter-spacing: .3px;
+  }
+  .kf.last { background: rgba(168,104,40,.85); color: #fff2e0; }
+  .name {
+    margin-top: 2px; font-size: 9.5px; color: #a9a9a9;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .add-tile {
+    flex: 0 0 70px; width: 70px; height: 74px; border-radius: 7px;
+    border: 1px dashed rgba(255,255,255,.18);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; color: #777; font-size: 10px; background: rgba(255,255,255,.015);
+  }
+  .add-tile b { font-size: 16px; font-weight: 400; color: #8f8f8f; line-height: 1; }
+
+  .vid-card, .aud-card {
+    flex: 0 0 auto; display: flex; gap: 7px; align-items: center;
+    border: 1px solid rgba(255,255,255,.09); border-radius: 8px;
+    background: rgba(255,255,255,.035); padding: 5px;
+  }
+  .vid-card { width: 276px; }
+  .vid-thumb {
+    position: relative; width: 106px; height: 60px; border-radius: 6px; overflow: hidden;
+    background: linear-gradient(135deg, #5a2b24, #22100d); flex: 0 0 106px;
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  .vid-thumb .art {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,210,160,.45), transparent 30%),
+      radial-gradient(circle at 66% 60%, rgba(255,100,60,.35), transparent 42%),
+      linear-gradient(150deg, #7b3a2c 0%, #3a1a15 55%, #180b09 100%);
+  }
+  .vid-meta { min-width: 0; flex: 1; }
+  .vid-title, .aud-title {
+    font-size: 10px; color: #cfcfcf; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sub { margin-top: 2px; font-size: 9.5px; color: #7f7f7f; display: flex; gap: 5px; flex-wrap: wrap; }
+  .sub .blue { color: #6ca9e8; }
+  .tiny-ops { display: flex; gap: 4px; margin-top: 4px; }
+  .tiny-ops span {
+    font-size: 9.5px; padding: 1px 5px; border-radius: 5px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #aaa;
+  }
+  .aud-card { width: 264px; }
+  .aud-icon {
+    width: 32px; height: 32px; border-radius: 7px; flex: 0 0 32px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(74,144,226,.14); border: 1px solid rgba(74,144,226,.24);
+    font-size: 15px;
+  }
+  .empty {
+    height: 52px; flex: 1; border: 1px dashed rgba(255,255,255,.14);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    color: #6d6d6d; font-size: 10px; background: rgba(255,255,255,.012);
+  }
+  .prompt { border-top: 1px solid rgba(255,255,255,.08); padding-top: 7px; }
+  .prompt-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 5px; }
+  .prompt-head b { font-size: 11.5px; color: #e5e5e5; }
+  .prompt-head span { font-size: 10px; color: #777; }
+  .ta {
+    min-height: 62px; border-radius: 8px; padding: 7px 8px;
+    border: 1px solid rgba(128,128,128,.38);
+    background: rgba(128,128,128,.13);
+    font: 11px/1.6 ui-monospace, Consolas, "Microsoft YaHei", monospace;
+    color: #cfcfcf;
+  }
+  .ta .m { color: #7fb7f0; background: rgba(74,144,226,.12); border-radius: 3px; padding: 0 2px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .chip {
+    font-size: 9.5px; padding: 1px 6px; border-radius: 999px;
+    border: 1px solid rgba(74,144,226,.38); background: rgba(74,144,226,.09);
+    color: #8fc2f2;
+  }
+  .chip em { font-style: normal; color: #777; margin-left: 3px; }
+  .chip.warn {
+    border-color: rgba(200,150,60,.42); background: rgba(200,150,60,.10); color: #e0bd7a;
+  }
+  .footnote {
+    margin-top: 14px; display: flex; gap: 10px; align-items: flex-start;
+    border-left: 2px solid #4a90e2; padding-left: 11px; max-width: 1360px;
+  }
+  .footnote div { font-size: 11.5px; line-height: 1.75; color: #9fb6cc; }
+  .footnote b { color: #cfe3f7; }
+  .footnote em { font-style: normal; color: #e0bd7a; }
+</style>
+</head>
+<body>
+  <div class="stage">
+
+    <!-- 左：图生 / 首尾帧 -->
+    <div class="col">
+      <div class="col-tag"><i></i><b>模式 A · 图生 / 首尾帧</b> 0 图 = 文生视频，1 图 = 首帧，2 图 = 首尾帧</div>
+      <div class="node">
+        <div class="titlebar">
+          <span class="dot"></span>
+          <span>🦁 素材库（上传 / 裁剪 / @素材）</span>
+          <span class="spacer"></span>
+          <span class="out">素材库 <i></i></span>
+          <span class="out">提示词 <i class="blue"></i></span>
+        </div>
+        <div class="panel">
+          <div class="modebar">
+            <div class="modeswitch">
+              <span class="on">图生 / 首尾帧</span>
+              <span>参考生视频</span>
+            </div>
+            <span class="backend">→ <b>MiniMaxH3ImageToVideo</b></span>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-title">🖼 图片</span>
+              <span class="sec-count">2 / 2</span>
+              <span class="sec-desc">首帧 · 尾帧，最多 2 张</span>
+              <span class="add">＋ 图片</span>
+            </div>
+            <div class="row">
+              <div class="img-card">
+                <div class="img-thumb"><span class="art"></span><span class="tag">@图1</span><span class="del">×</span><span class="kf">首帧</span></div>
+                <div class="name">8e2c880e...thumb.jpg</div>
+              </div>
+              <div class="img-card">
+                <div class="img-thumb"><span class="art b"></span><span class="tag">@图2</span><span class="del">×</span><span class="kf last">尾帧</span></div>
+                <div class="name">ComfyUI_00001_lrzyk.png</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section off">
+            <div class="sec-head">
+              <span class="sec-title">🎵 音频</span>
+              <span class="sec-count">1 / 3</span>
+              <span class="off-tag">此模式不参与</span>
+            </div>
+            <div class="row dim">
+              <div class="aud-card">
+                <div class="aud-icon">🎵</div>
+                <div class="vid-meta">
+                  <div class="aud-title">voice_01.wav</div>
+                  <div class="sub"><span>3.00s</span><span class="blue">用 1.50s</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section off">
+            <div class="sec-head">
+              <span class="sec-title">🎬 视频</span>
+              <span class="sec-count">1 / 3</span>
+              <span class="off-tag">此模式不参与</span>
+            </div>
+            <div class="row dim">
+              <div class="vid-card">
+                <div class="vid-thumb"><span class="art"></span></div>
+                <div class="vid-meta">
+                  <div class="vid-title">MiniMax_H3_00001_pitpc.mp4</div>
+                  <div class="sub"><span>4.02s</span><span>有音轨</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="explainer">
+            <b>图生模式只用图片。</b>0 张 = 文生视频，1 张 = 首帧，2 张 = 首尾帧。音频和视频<b>不删除也不上传</b>，切回参考模式立刻恢复可用。
+          </div>
+
+          <div class="prompt">
+            <div class="prompt-head">
+              <b>提示词</b>
+              <span>此模式不编译素材编号，原文直送</span>
+            </div>
+            <div class="ta">女孩在海边缓慢转身，头发被风吹起，镜头从侧面轻推向特写，暖调夕阳。</div>
+            <div class="chips">
+              <span class="chip warn">首帧 → first_frame</span>
+              <span class="chip warn">尾帧 → last_frame</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：参考生视频 -->
+    <div class="col">
+      <div class="col-tag"><i class="gray"></i><b>模式 B · 参考生视频</b> 图 / 视频 / 音频全部参与，按编号绑定（数字人走这里）</div>
+      <div class="node">
+        <div class="titlebar">
+          <span class="dot"></span>
+          <span>🦁 素材库（上传 / 裁剪 / @素材）</span>
+          <span class="spacer"></span>
+          <span class="out">素材库 <i></i></span>
+          <span class="out">提示词 <i class="blue"></i></span>
+        </div>
+        <div class="panel">
+          <div class="modebar">
+            <div class="modeswitch">
+              <span>图生 / 首尾帧</span>
+              <span class="on ref">参考生视频</span>
+            </div>
+            <span class="backend">→ <b>MiniMaxH3ReferenceToVideo</b></span>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-title">🖼 图片</span>
+              <span class="sec-count">4 / 9</span>
+              <span class="sec-desc">jpg · png · webp</span>
+              <span class="add">＋ 图片</span>
+            </div>
+            <div class="row">
+              <div class="img-card">
+                <div class="img-thumb"><span class="art"></span><span class="tag">@图1</span><span class="del">×</span></div>
+                <div class="name">8e2c880e...thumb.jpg</div>
+              </div>
+              <div class="img-card">
+                <div class="img-thumb"><span class="art b"></span><span class="tag">@图2</span><span class="del">×</span></div>
+                <div class="name">ComfyUI_00001_lrzyk.png</div>
+              </div>
+              <div class="img-card">
+                <div class="img-thumb"><span class="art c"></span><span class="tag">@图3</span><span class="del">×</span></div>
+                <div class="name">ComfyUI_00001_rzqer.png</div>
+              </div>
+              <div class="img-card">
+                <div class="img-thumb"><span class="art d"></span><span class="tag">@图4</span><span class="del">×</span></div>
+                <div class="name">ComfyUI_00001_xdudd.png</div>
+              </div>
+              <div class="add-tile"><b>＋</b><span>添加图片</span></div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-title">🎵 音频</span>
+              <span class="sec-count">1 / 3</span>
+              <span class="sec-desc">wav · mp3 · m4a</span>
+              <span class="add">＋ 音频</span>
+            </div>
+            <div class="row">
+              <div class="aud-card">
+                <div class="aud-icon">🎵</div>
+                <div class="vid-meta">
+                  <div class="aud-title">voice_01.wav</div>
+                  <div class="sub"><span>3.00s</span><span class="blue">用 1.50s</span><span>@音频2</span></div>
+                  <div class="tiny-ops"><span>✂ 裁剪</span><span>×</span></div>
+                </div>
+              </div>
+              <div class="empty">拖入音频，或点右上角「＋ 音频」</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-title">🎬 视频</span>
+              <span class="sec-count">1 / 3</span>
+              <span class="sec-desc">mp4 · mov · mkv</span>
+              <span class="add">＋ 视频</span>
+            </div>
+            <div class="row">
+              <div class="vid-card">
+                <div class="vid-thumb"><span class="art"></span><span class="tag">@视频1</span></div>
+                <div class="vid-meta">
+                  <div class="vid-title">MiniMax_H3_00001_pitpc.mp4</div>
+                  <div class="sub"><span>4.02s</span><span class="blue">用 2.00s</span><span>有音轨</span></div>
+                  <div class="tiny-ops"><span>✂ 裁剪</span><span>原声开</span><span>×</span></div>
+                </div>
+              </div>
+              <div class="empty">拖入视频，或点右上角「＋ 视频」</div>
+            </div>
+          </div>
+
+          <div class="prompt">
+            <div class="prompt-head">
+              <b>提示词</b>
+              <span>输入 @ 引用素材，例如「参考 @图1 的女孩，用 @音频1 的音色」</span>
+            </div>
+            <div class="ta">参考 <span class="m">@图1</span> 的女孩在 <span class="m">@图2</span> 的房间里走动，动作参考 <span class="m">@视频1</span>，环境声用 <span class="m">@视频1原声</span>，音色用 <span class="m">@音频2</span>。</div>
+            <div class="chips">
+              <span class="chip">@图1 <em>&lt;Picture 1&gt;</em></span>
+              <span class="chip">@图2 <em>&lt;Picture 2&gt;</em></span>
+              <span class="chip">@视频1 <em>&lt;Video 1&gt;</em></span>
+              <span class="chip">@视频1原声 <em>&lt;Audio 1&gt;</em></span>
+              <span class="chip">@音频2 <em>&lt;Audio 2&gt;</em></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footnote">
+    <div>
+      <b>切换模式时素材不删除，只置灰。</b> 图生模式下第 3 张起的图片、全部视频和音频变成灰色不可选，切回参考模式立刻恢复。
+      图生模式的图片角标改成 <em>首帧 / 尾帧</em>（不是 @图N），因为该模式不编译素材编号，prompt 原文直送。
+      数字人不单独做模式 —— 它就是<span style="color:#e0bd7a">参考生视频 + 1 张图 + 1 条音频</span>。
+    </div>
+  </div>
+</body>
+</html>
