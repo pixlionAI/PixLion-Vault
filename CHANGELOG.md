@@ -15,9 +15,17 @@
 - **v9.9.99 之后没有下一个号**，`package.py` 会拒绝自动 +1（要人工决定怎么继续）。
 - 当前起点 `0.3.1`；`0.0.1 ~ 0.3.0` 的号留给更早的未编号历史（`v0.3_20261210.zip` 那一批）。
 - 条目末尾标 `⚠数据` = `media_data` 结构或 `PACK_VERSION` 变了，旧工作流可能需要重存。
-- 包名 `PixLion-Vault_v<版本>_<日期>.zip`，**同版本号拒绝覆盖**（`dev/package.py` 会拦；
+- 包名 `PixLion-Vault_v<版本>.zip`（统一放在 `../PixLion-Packages/`，只留最新版；旧版由 `package.py` 自动归档到 `../PixLion_Backup_20261215/old_packages/`），**同版本号拒绝覆盖**（`dev/package.py` 会拦；
   `--force` 仅用于「这一轮还没交付、要重打」）。回退就是解压旧包覆盖 `custom_nodes` 里那一份。
 - 版本号两处必须一致：`pyproject.toml` 的 `version` 与 `__init__.py` 的 `__version__`，打包时校验。
+
+## 0.3.11 · 2026-12-19
+
+- **打包产物目录整理**：`dev/package.py` 输出改到同级的 `../PixLion-Packages/`，文件名去掉日期（`PixLion-Vault_v<版本>.zip` / `PixLion-Vault交接包_v<版本>.zip`），目录只保留最新版，旧版自动归档到 `../PixLion_Backup_20261215/old_packages/`；仓库内 `dist/` 与根目录历史 zip 清出到归档。
+- **改名 Vbox（全量，含节点 ID）**：子包目录 `pixlion_pro_h3/` → `pixlion_vbox/`，前端 `web/pro_h3/` → `web/vbox/`，前端文件 `pixlion_easy_h3_*.js` → `pixlion_easy_vbox_*.js`；路由 `/pixlion_easy_h3/*` → `/pixlion_easy_vbox/*`；提示词指南 `pixlion_h3_*` → `pixlion_vbox_*`；子包 `pyproject.toml` 包名 `pixlion-vbox`（2.1.0）。
+- **节点 ID / 类名**：`PixLionH3*` → `PixLionVbox*`（19 个主链节点 + `PixLionVboxLlamaChat` / `PixLionVboxLlamaStorage`）；显示名 `PixLion H3 …` → `PixLion Vbox …`（`😶‍🌫️llama智能对话` 不变）；分类 `🦁 PixLion Vault/H3` → `🦁 PixLion Vault/Vbox`；`🦁 H3 生成条件（吃素材库）` 改为 `🦁 Vbox 生成条件（吃素材库）`，同归 `Vault/Vbox`。
+- **内部标识同步**：`PIXLION_H3_*` → `PIXLION_VBOX_*`、`PixLion.H3*` 控件名 → `PixLion.Vbox*`、`PIXLION_EASY_H3_ALLOW_REMOTE*` → `PIXLION_EASY_VBOX_ALLOW_REMOTE*`。
+- ⚠破坏性：旧工作流里的 H3 主链 / `😶‍🌫️llama智能对话` 节点会找不到，需替换为 `PixLionVbox*` 并重连；Vault 的素材库 / 提示词 / 生成条件节点 ID 未变，但生成条件分类归到 `Vault/Vbox`。
 
 ## 0.3.10 · 2026-12-15
 

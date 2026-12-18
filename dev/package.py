@@ -7,18 +7,22 @@
     python dev/package.py                 # 自动读 pyproject 版本号
     python dev/package.py 0.2.1           # 手动指定版本
 
-产物：<项目根>/dist/PixLion-Vault_v<版本>_<日期>.zip
+产物：<项目根>/../PixLion-Packages/PixLion-Vault_v<版本>.zip
 zip 内顶层目录固定为 PixLion-Vault/，解压进 custom_nodes 即可用。
+该目录只保留最新版：每次打包会先把旧的 `PixLion-Vault*` 包移到
+`../PixLion_Backup_20261215/old_packages/` 归档。
 """
 import os
 
 import re
+import shutil
 import sys
-import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIST = os.path.join(ROOT, "dist")
+# 打包产物单独放一个目录，只保留最新版（旧版自动归档到 backup/old_packages）
+DIST = os.path.normpath(os.path.join(ROOT, "..", "PixLion-Packages"))
+ARCHIVE = os.path.normpath(os.path.join(ROOT, "..", "PixLion_Backup_20261215", "old_packages"))
 PKG_NAME = "PixLion-Vault"
 
 # 运行时必需（相对项目根）
@@ -32,7 +36,7 @@ RUNTIME_FILES = [
     "README.md",
     "CHANGELOG.md",
 ]
-RUNTIME_DIRS = ["web", "pixlion_pro_h3"]
+RUNTIME_DIRS = ["web", "pixlion_vbox"]
 SKIP_SUFFIX = (".pyc", ".pyo", ".map", ".log", ".zip")
 SKIP_DIR_NAMES = {"__pycache__", ".git", "node_modules", "dist", ".workbuddy"}
 
@@ -136,12 +140,35 @@ def next_version(version):
     return f"{major}.{minor}.{patch}"
 
 
+def archive_old_packages():
+    """把目录里已有的旧版 Vault 包（安装包 / 交接包）移到归档目录，保持只留最新版。"""
+    if not os.path.isdir(DIST):
+        return
+    olds = sorted(
+        n for n in os.listdir(DIST)
+        if n.lower().endswith(".zip") and n.startswith(PKG_NAME)
+    )
+    if not olds:
+        return
+    os.makedirs(ARCHIVE, exist_ok=True)
+    for name in olds:
+        src = os.path.join(DIST, name)
+        dst = os.path.join(ARCHIVE, name)
+        if os.path.exists(dst):
+            base, ext = os.path.splitext(name)
+            i = 2
+            while os.path.exists(dst):
+                dst = os.path.join(ARCHIVE, f"{base}_{i}{ext}")
+                i += 1
+        shutil.move(src, dst)
+    print(f"旧版包已归档（{len(olds)} 个）→ {ARCHIVE}")
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     force = "--force" in sys.argv          # 只给「这一轮还没交付、要重打」用
     version = args[0] if args else read_version()
-    stamp = time.strftime("%Y%m%d")
-    zip_name = f"{PKG_NAME}_v{version}_{stamp}.zip"
+    zip_name = f"{PKG_NAME}_v{version}.zip"
     os.makedirs(DIST, exist_ok=True)
     out = os.path.join(DIST, zip_name)
 
@@ -170,6 +197,9 @@ def main():
             print("  " + line)
         return 1
 
+    # 目录定位：只保留最新版，先把旧版挪到归档（--force 时连同名旧包一起归档）
+    archive_old_packages()
+
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for path, rel in pairs:
             z.write(path, f"{PKG_NAME}/{rel}")
@@ -181,17 +211,17 @@ def main():
     for path, rel in pairs:
         print(f"  {PKG_NAME}/{rel}  ({os.path.getsize(path):,d} B)")
 
-    build_handoff(version, stamp, pairs, total)
+    build_handoff(version, pairs, total)
     return 0
 
 
-def build_handoff(version, stamp, pairs, total):
+def build_handoff(version, pairs, total):
     """交接包 = 安装包内容 + 接管记录 + 工作流副本，一个文件搬走全部。"""
     note = os.path.join(DIST, "接管记录.md")
     if not os.path.isfile(note):
-        print("\n（没有 dist/接管记录.md，跳过交接包）")
+        print("\n（没有 PixLion-Packages/接管记录.md，跳过交接包）")
         return
-    out = os.path.join(DIST, f"PixLion-Vault交接包_v{version}_{stamp}.zip")
+    out = os.path.join(DIST, f"PixLion-Vault交接包_v{version}.zip")
     wf = find_workflow()
     extra = [(note, "接管记录.md")]
     if wf:

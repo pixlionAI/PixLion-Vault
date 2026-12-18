@@ -1548,7 +1548,7 @@ class MediaLoaderUI {
 /* ------------------------------------------------------------------ 注册 */
 
 app.registerExtension({
-  name: "PixLion.H3max",
+  name: "PixLion.Vbox",
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData.name !== NODE_CLASS) return;
 
@@ -2384,7 +2384,7 @@ class PromptUI {
 /* ------------------------------------------------------------------ 注册 */
 
 app.registerExtension({
-  name: "PixLion.H3max.Prompt",
+  name: "PixLion.Vbox.Prompt",
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData.name !== NODE_CLASS) return;
 
@@ -2491,7 +2491,7 @@ function mount(node, host, offset) {
 
 function buildBox(hostId, mode) {
   const host = document.getElementById(hostId);
-  const ext = extensions.find((e) => e.name === "PixLion.H3max");
+  const ext = extensions.find((e) => e.name === "PixLion.Vbox");
   if (!ext) { host.textContent = "扩展未注册"; return; }
   function NodeType() {}
   const widgets = [
@@ -2515,7 +2515,7 @@ function buildBox(hostId, mode) {
 
 function buildPrompt(hostId) {
   const host = document.getElementById(hostId);
-  const ext = extensions.find((e) => e.name === "PixLion.H3max.Prompt");
+  const ext = extensions.find((e) => e.name === "PixLion.Vbox.Prompt");
   if (!ext) { host.textContent = "扩展未注册"; return null; }
   function NodeType() {}
   const widgets = [

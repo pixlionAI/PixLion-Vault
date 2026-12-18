@@ -1,0 +1,7 @@
+[project]
+name = "pixlion-vbox"
+description = "ComfyUI PixLion Vault · Vbox：Vbox 工作流专用节点包（llama 智能对话 + Vbox 主链节点，随 PixLion Vault 发布）"
+version = "2.1.0"
+
+[project.urls]
+Repository = "https://github.com/pixlionAI/PixLion-Vault"

@@ -1740,7 +1740,7 @@ class MediaLoaderUI {
 /* ------------------------------------------------------------------ 注册 */
 
 app.registerExtension({
-  name: "PixLion.H3max",
+  name: "PixLion.Vbox",
   async beforeRegisterNodeDef(nodeType, nodeData) {
     // 四个节点共用这套面板：旧的三合一素材库 + 图片库 / 音频库 / 视频库
     if (!LIBRARY_PROFILES[nodeData.name]) return;

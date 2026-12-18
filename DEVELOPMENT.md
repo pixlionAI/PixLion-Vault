@@ -16,7 +16,7 @@
    面板按 **图片 / 音频 / 视频** 三分区，顶部可切两种模式。
 2. `🦁 提示词`：吃素材库（拿到编号表），大号文本框写提示词，`@` 菜单带缩略图，
    输出编译好的 `STRING`。
-3. `🦁 H3 生成条件`：吃素材库 + 提示词，按 `mode` 分派到官方
+3. `🦁 Vbox 生成条件`：吃素材库 + 提示词，按 `mode` 分派到官方
    `MiniMaxH3ImageToVideo`（图生/首尾帧）或 `MiniMaxH3ReferenceToVideo`（参考生视频），
    输出正向条件与音视频潜空间。
 
@@ -37,9 +37,9 @@
 | 参考生视频 | 参考生视频 + 任意组合 |
 | 数字人 | 参考生视频 + 1 图 + 1 音频 |
 
-它替代 MiniMax H3 工作流里散落的 `7 × LoadImage + 3 × LoadAudio + 提示词节点 + 条件节点`，把素材入口收成一个面板，节点之间只连一根线。
+它替代 MiniMax Vbox 工作流里散落的 `7 × LoadImage + 3 × LoadAudio + 提示词节点 + 条件节点`，把素材入口收成一个面板，节点之间只连一根线。
 
-> 命名说明：当前仓库里**没有**独立的 `Pro-H3` 插件或目录。口头说的 “Pro-H3” 如果指 H3 生成条件，对应类名是 `PixLionMediaRefToVideo`；如果确实要拆成独立插件包，见第 12.5 节。
+> 命名说明：当前仓库里**没有**独立的 `Vbox` 插件或目录。口头说的 “Vbox” 如果指 Vbox 生成条件，对应类名是 `PixLionMediaRefToVideo`；如果确实要拆成独立插件包，见第 12.5 节。
 
 ---
 
@@ -156,17 +156,16 @@ PixLion-Vault/
 │   ├── _local_test.py       后端三节点链路自测（含两种模式）
 │   ├── _verify_package.py   安装包自检
 │   ├── _ui_preview.py       把真实前端 JS 塞进假 ComfyUI 环境，离线看面板长什么样
-│   ├── package.py           打安装包 + 交接包到 dist/
+│   ├── package.py           打安装包 + 交接包到 ../PixLion-Packages/（只留最新版）
 │   ├── snapshot.py          打开发快照到 .workbuddy/archive/
 │   ├── make_workflow_variant.py  生成工作流副本
 │   └── make_e2e_media.py    用 PyAV 造测试素材
-├── dist/                    打包产物 + 接管记录
 ├── web/                     前端资源
 └── .workbuddy/              项目记忆与快照（不要删）
 ```
 
 **运行时只加载**：`__init__.py`、`nodes.py`、`media_io.py`、`prompt_compile.py`、`web/`。
-`dev/`、`dist/`、`.workbuddy/` 不参与节点运行。
+`dev/`、`.workbuddy/` 不参与节点运行；打包产物统一放在外部 `../PixLion-Packages/`（只放最新版，旧版归档到 `../PixLion_Backup_20261215/old_packages/`）。
 
 ---
 
@@ -340,7 +339,7 @@ else:
 **为什么它不能接回素材库的 `prompt_text`**：`素材库 → 提示词 → 素材库` 是环，
 litegraph 的 `connect` 会直接拒绝。所以方向只能是「吃素材库、喂生成条件」。
 
-#### `PixLionMediaRefToVideo`（🦁 H3 生成条件）
+#### `PixLionMediaRefToVideo`（🦁 Vbox 生成条件）
 
 | 方向 | 名称 | 类型 | 说明 |
 |---|---|---|---|
@@ -415,7 +414,7 @@ prompt_text = external or str(media.get("prompt") or "")   # 旧工作流内联�
 - **图生模式引用 `@视频` / `@音频` 直接报错**。这类素材在该模式下根本没解码，
   让它静默变成空引用只会得到一张莫名其妙的图。
 - **切模式不删素材**。`media_data` 原样保留，只是图生模式不去解码它们；
-  切回参考模式立刻可用。这一点和 PixLion Easy H3 的做法一致（置灰而非删除）。
+  切回参考模式立刻可用。这一点和 PixLion Vbox 的做法一致（置灰而非删除）。
 
 为什么只有两个模式，没有把「文生视频 / 图生视频 / 首尾帧 / 数字人」摊成五个按钮：
 那五种说法对应的是**素材组合**，不是不同的代码路径。
@@ -768,7 +767,7 @@ domWidget.computeSize = (width) => [width, (this._pixlionUI?._uiHeight || UI_HEI
 
 ### 7.9 提示词节点（`web/js/pixlion_prompt.js`）
 
-独立文件、独立扩展名 `PixLion.H3max.Prompt`，样式全部用 `.pp-` 前缀，不和素材库的 `.pl-` 打架。
+独立文件、独立扩展名 `PixLion.Vbox.Prompt`，样式全部用 `.pp-` 前缀，不和素材库的 `.pl-` 打架。
 两个文件都用 IIFE 外的顶层 `const`，**预览工具里必须各自包一层 `(function(){})()`**，
 否则同名常量（`NODE_CLASS` / `MODE_IMAGE` …）会撞车报 SyntaxError。
 
@@ -1086,12 +1085,12 @@ python dev/package.py                 # 自动读 pyproject 版本号
 python dev/package.py 0.2.1           # 手动指定版本
 ```
 
-产物：`dist/PixLion-Vault_v<版本>_<日期>.zip`
+产物：`../PixLion-Packages/PixLion-Vault_v<版本>.zip`（目录只留最新版，打包时旧版自动归档到 `../PixLion_Backup_20261215/old_packages/`）
 
 - 只含 8 个运行时文件
 - zip 内顶层固定 `PixLion-Vault/`
 - 打包前先做 Python 语法 `compile()` 自检
-- 同时生成 `dist/PixLion-Vault交接包_v<版本>_<日期>.zip`（插件 + `接管记录.md`；工作流副本存在时才带）
+- 同时生成 `../PixLion-Packages/PixLion-Vault交接包_v<版本>.zip`（插件 + `接管记录.md`；工作流副本存在时才带）
 
 ### 10.2 开发快照
 
@@ -1113,9 +1112,9 @@ python dev/snapshot.py [标签]
 
 ### 10.4 当前产物
 
-- `PixLion-Vault_v0.2.0_20261210.zip`（32.8 KB，8 文件）
-- `PixLion-Vault交接包_v0.2.0_20261210.zip`（37.6 KB，9 文件，未带工作流副本）
-- `dist/接管记录.md`
+- `../PixLion-Packages/PixLion-Vault_v0.3.11.zip`
+- `../PixLion-Packages/PixLion-Vault交接包_v0.3.11.zip`
+- `../PixLion-Packages/接管记录.md`
 
 ---
 
@@ -1185,7 +1184,7 @@ curl -i -X POST http://127.0.0.1:8188/pixlion/media/upload
 
 ### 12.5 把生成条件拆成独立插件包
 
-如果确实要一个独立 `ComfyUI-PixLion-ProH3`：
+如果确实要一个独立 `ComfyUI-PixLion-Vbox`：
 
 1. 新包只保留 `PixLionMediaRefToVideo`。
 2. 两个包都声明完全相同的自定义类型字符串：`io.Custom("PIXLION_MEDIA")`。
@@ -1201,7 +1200,7 @@ curl -i -X POST http://127.0.0.1:8188/pixlion/media/upload
 |---|---|---|
 | `0.2.0` | 2026-11-16 | 拆成双节点：媒体框 + H3 参考条件；双节点 E2E 通过 |
 | `0.2.0` | 2026-12-10 | 路径改为 `H:\workbuddy\GitHub\ComfyUI-Pixlion`；安装到 Pro2.3；补开发文档；dev 脚本路径多探测 |
-| `0.3.0` | 2026-12-10 | **加模式**：`image`（图生/首尾帧，走 `MiniMaxH3ImageToVideo`）/ `reference`（参考生视频，走 `MiniMaxH3ReferenceToVideo`）；节点改名「素材库」「H3 生成条件」、输出改名「素材库」；面板拆三分区（图片/音频/视频）并支持模式切换置灰；素材 dict 升到 `version 2`（加 `mode` / `mode_label` / `roles` / `keyframes`），旧包自动回落 `reference` |
+| `0.3.0` | 2026-12-10 | **加模式**：`image`（图生/首尾帧，走 `MiniMaxH3ImageToVideo`）/ `reference`（参考生视频，走 `MiniMaxH3ReferenceToVideo`）；节点改名「素材库」「Vbox 生成条件」、输出改名「素材库」；面板拆三分区（图片/音频/视频）并支持模式切换置灰；素材 dict 升到 `version 2`（加 `mode` / `mode_label` / `roles` / `keyframes`），旧包自动回落 `reference` |
 | `0.3.0` | 2026-12-10 | 加 `prompt_text` 纯 socket（`force_input=True`），提示词可以接外部文本节点，接线时框变只读；素材包加 `prompt_source`（`local`/`external`）；提示词框改成整条底边可拖 + 节点跟着长高（修「只能拖右下角、拖了看不见效果」） |
 | `0.3.0` | 2026-12-10 | **提示词拆成独立节点** `PixLionPrompt`（吃 `media`、出 `STRING`，@ 菜单带缩略图）；素材库面板移除提示词区（旧工作流的 `prompt` 非空时仍显示）；生成条件加 `force_input` 的 `prompt` 输入；素材包升到 `version 3`（`items[]` 带 `id`/`keepAudio`/`hasAudio`）；素材库 `UI_HEIGHT` 620→500；顺手修了 `[hidden]` 被 `display:flex` 盖掉的 bug |
 

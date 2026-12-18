@@ -176,7 +176,7 @@ function mount(node, host, offset) {
 
 function buildBox(hostId, mode) {
   const host = document.getElementById(hostId);
-  const ext = extensions.find((e) => e.name === "PixLion.H3max");
+  const ext = extensions.find((e) => e.name === "PixLion.Vbox");
   if (!ext) { host.textContent = "扩展未注册"; return; }
   function NodeType() {}
   const widgets = [
@@ -200,7 +200,7 @@ function buildBox(hostId, mode) {
 
 function buildPrompt(hostId) {
   const host = document.getElementById(hostId);
-  const ext = extensions.find((e) => e.name === "PixLion.H3max.Prompt");
+  const ext = extensions.find((e) => e.name === "PixLion.Vbox.Prompt");
   if (!ext) { host.textContent = "扩展未注册"; return null; }
   function NodeType() {}
   const widgets = [

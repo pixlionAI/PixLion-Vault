@@ -1,7 +1,7 @@
 [project]
 name = "pixlion_vault"
-version = "0.3.10"
-description = "PixLion Vault：素材库（图片/音频/视频三分区 + 时长裁剪 + @素材）、H3 生成条件与 H3 主链（并入自原 H3 主链插件）"
+version = "0.3.11"
+description = "PixLion Vault：素材库（图片/音频/视频三分区 + 时长裁剪 + @素材）、Vbox 生成条件与 Vbox 主链节点（主采样 / Setup / Loader / llama 智能对话等）"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = []

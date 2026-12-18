@@ -720,7 +720,7 @@ class PromptUI {
 /* ------------------------------------------------------------------ 注册 */
 
 app.registerExtension({
-  name: "PixLion.H3max.Prompt",
+  name: "PixLion.Vbox.Prompt",
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData.name !== NODE_CLASS) return;
 

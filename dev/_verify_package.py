@@ -1,6 +1,6 @@
 """验证安装包「解压即可用」：解到干净临时目录 → 真 import → 检查节点/路由/前端资源。
 
-    python dev/_verify_package.py dist/PixLion-Vault_v0.2.0_20261116.zip
+    python dev/_verify_package.py ../PixLion-Packages/PixLion-Vault_v0.3.11.zip
 
 它会：
   1. 把 zip 解到 %TEMP%/pixlion_pkgtest（每次清空重建）；
@@ -108,7 +108,7 @@ def main():
         "PixLionMediaBox", "PixLionImageLibrary", "PixLionAudioLibrary", "PixLionVideoLibrary",
         "PixLionPrompt", "PixLionMediaRefToVideo", "PixLionImagesToImage",
     }
-    removed_h3_libs = {"PixLionH3AssetLibrary", "PixLionH3AudioLibrary", "PixLionH3VideoLibrary"}
+    removed_h3_libs = {"PixLionVboxAssetLibrary", "PixLionVboxAudioLibrary", "PixLionVboxVideoLibrary"}
     check(expected_core <= set(maps), f"注册了核心素材库节点: {sorted(expected_core)}")
     check(not (removed_h3_libs & set(maps)), "重复的 H3 三库已移除")
     check(all(maps[k] is not None for k in maps), "三个节点类都可实例化引用")
@@ -181,7 +181,7 @@ def main():
     check(js.is_file(), "WEB_DIRECTORY 下能找到面板 JS")
     if js.is_file():
         src = js.read_text(encoding="utf-8")
-        check('name: "PixLion.H3max"' in src, "扩展名是 PixLion.H3max")
+        check('name: "PixLion.Vbox"' in src, "扩展名是 PixLion.Vbox")
         check('NODE_CLASS = "PixLionMediaBox"' in src, "前端绑定的节点类名正确")
         check("/pixlion/media/upload" in src, "前端上传地址与后端路由一致")
         check('MODE_I2V = "i2v"' in src and 'MODE_REFERENCE = "reference"' in src,
@@ -212,7 +212,7 @@ def main():
     check(prompt_js.is_file(), "提示词节点 JS 也在包里")
     if prompt_js.is_file():
         psrc = prompt_js.read_text(encoding="utf-8")
-        check('name: "PixLion.H3max.Prompt"' in psrc, "提示词扩展名是 PixLion.H3max.Prompt")
+        check('name: "PixLion.Vbox.Prompt"' in psrc, "提示词扩展名是 PixLion.Vbox.Prompt")
         check('NODE_CLASS = "PixLionPrompt"' in psrc, "提示词节点绑定的类名正确")
         check("previewHtml" in psrc and "pp-thumb" in psrc, "@ 菜单带缩略图")
         check("/pixlion/media/thumb" in psrc, "视频缩略图走后端抽帧路由")

@@ -3,7 +3,7 @@
   🦁 素材库            —— 上传 / 拖拽、裁剪时长，两种模式
                         输出：提示词(STRING) + 素材库(PIXLION_MEDIA)
   🦁 提示词            —— 吃素材库拿编号表，@ 引用素材，输出编译后的提示词(STRING)
-  🦁 H3 生成条件       —— 接 clip / vae / audio_vae / 宽高帧数 + 素材库 + 提示词
+  🦁 Vbox 生成条件       —— 接 clip / vae / audio_vae / 宽高帧数 + 素材库 + 提示词
                         输出：正向条件(CONDITIONING) + 音视频潜空间(LATENT)
 
 为什么提示词要单独成节点：素材面板和提示词互相抢高度，提示词一长素材就看不见。
@@ -335,10 +335,10 @@ class PixLionMediaBox(io.ComfyNode):
                 "数字人就是本模式 + 1 图 + 1 音频。"
                 "输出两路：📝提示词 / 🗂️素材库。"
                 "📝提示词是本节点内联提示词编译好的文本；🗂️素材库 是三类素材合一的完整包，"
-                "一根线就够喂「🦁 提示词」和「🦁 H3 生成条件」。"
+                "一根线就够喂「🦁 提示词」和「🦁 Vbox 生成条件」。"
                 "要按类分开接时，用独立的「🦁 图片库 / 音频库 / 视频库」节点。"
             ),
-            search_aliases=["media box", "h3max", "pixlion_h3max", "pixlion_vault", "vault", "素材库", "媒体", "素材", "上传", "loader", "ref2v", "i2v"],
+            search_aliases=["media box", "vbox", "pixlion_vbox", "pixlion_vault", "vault", "素材库", "媒体", "素材", "上传", "loader", "ref2v", "i2v"],
             inputs=[
                 # 纯 socket（force_input），不占 widgets_values 的位置，
                 # 所以插在最前面也不会让旧工作流的参数错位。
@@ -470,9 +470,9 @@ class PixLionImageLibrary(_PixLionLibraryBase):
                 "「图生视频」只认 1 张（当首帧）；"
                 "「首尾帧」顶部固定两个槽位，拖图进去替换首帧 / 尾帧；"
                 "「参考生视频」本库的图按 @图N 编号全部参与。"
-                "把输出的 图片库 接到「🦁 提示词」和「🦁 H3 生成条件」的图片库输入。"
+                "把输出的 图片库 接到「🦁 提示词」和「🦁 Vbox 生成条件」的图片库输入。"
             ),
-            search_aliases=["image library", "图片库", "图库", "h3max", "pixlion_h3max", "素材"],
+            search_aliases=["image library", "图片库", "图库", "vbox", "pixlion_vbox", "素材"],
             inputs=[
                 io.Combo.Input("mode", options=MODE_OPTIONS, default=MODE_OPTIONS[2],
                                tooltip="图生视频：1 张图当首帧；首尾帧：固定首/尾两个槽位；参考生视频：图片按编号全部参与"),
@@ -518,9 +518,9 @@ class PixLionAudioLibrary(_PixLionLibraryBase):
             description=(
                 "只装音频：上传 / 拖拽 / 裁剪区间，最多 3 条。"
                 "参考生视频模式下按 @音频N 编号参与；数字人 = 图片库 1 张图 + 本库 1 条音频。"
-                "把输出的 音频库 接到「🦁 提示词」和「🦁 H3 生成条件」的音频库输入。"
+                "把输出的 音频库 接到「🦁 提示词」和「🦁 Vbox 生成条件」的音频库输入。"
             ),
-            search_aliases=["audio library", "音频库", "音色", "h3max", "pixlion_h3max", "素材"],
+            search_aliases=["audio library", "音频库", "音色", "vbox", "pixlion_vbox", "素材"],
             inputs=[
                 io.String.Input("media_data", multiline=True, default="[]",
                                 tooltip="由节点界面自动维护的音频清单，无需手改"),
@@ -547,9 +547,9 @@ class PixLionVideoLibrary(_PixLionLibraryBase):
                 "只装视频：上传 / 拖拽 / 裁剪区间，最多 3 条。"
                 "参考生视频模式下按 @视频N 编号参与，可选用原声（@视频N原声）。"
                 "长边上限控制解码分辨率，越大越清晰也越吃显存。"
-                "把输出的 视频库 接到「🦁 提示词」和「🦁 H3 生成条件」的视频库输入。"
+                "把输出的 视频库 接到「🦁 提示词」和「🦁 Vbox 生成条件」的视频库输入。"
             ),
-            search_aliases=["video library", "视频库", "h3max", "pixlion_h3max", "素材"],
+            search_aliases=["video library", "视频库", "vbox", "pixlion_vbox", "素材"],
             inputs=[
                 io.Int.Input("video_max_edge", default=1280, min=256, max=2048, step=64,
                              tooltip="视频解码的最长边上限，越大越清晰也越吃显存"),
@@ -569,16 +569,16 @@ def pack_image_tensors(pack) -> list:
 
     兼容三种来源，接哪个都不会白跑：
 
-      H3max 图片库 / 三合一：pack["refs"]["ref_images"]（ref_image_0、ref_image_1…）
-      H3max 图生视频 / 首尾帧：pack["keyframes"]["first_frame"] / ["last_frame"]
-      Pro-H3 素材库（同名类型的另一套结构）：pack["images"] = [张量, …]
+      Vbox 图片库 / 三合一：pack["refs"]["ref_images"]（ref_image_0、ref_image_1…）
+      Vbox 图生视频 / 首尾帧：pack["keyframes"]["first_frame"] / ["last_frame"]
+      Vbox 素材库（同名类型的另一套结构）：pack["images"] = [张量, …]
 
     refs 里的张量是上游已经解好的，这里只做搬运，不重新读文件、不重复解码。
     """
     if not isinstance(pack, dict) or not pack:
         return []
 
-    # Pro-H3 那套：images 直接就是张量列表
+    # Vbox 那套：images 直接就是张量列表
     direct = pack.get("images")
     if isinstance(direct, (list, tuple)):
         return [tensor for tensor in direct if tensor is not None]
@@ -660,9 +660,9 @@ class PixLionPrompt(io.ComfyNode):
             description=(
                 "写提示词，用 @ 引用素材库里的图片 / 视频 / 音频（@ 菜单带缩略图）。"
                 "素材库接到 media 输入后，这里才知道 @图1 对应哪张图、怎么编号。"
-                "输出的 提示词 接到「🦁 H3 生成条件」的 prompt 输入。"
+                "输出的 提示词 接到「🦁 Vbox 生成条件」的 prompt 输入。"
             ),
-            search_aliases=["prompt", "h3max", "pixlion_h3max", "提示词", "文案", "prompt text"],
+            search_aliases=["prompt", "vbox", "pixlion_vbox", "提示词", "文案", "prompt text"],
             inputs=[
                 MediaPack.Input("media", optional=True,
                                 tooltip="接「🦁 素材库」节点的 🗂️素材库 输出（三类合一，一根线通吃）；也可以分别接图片库 / 音频库 / 视频库"),
@@ -730,15 +730,15 @@ class PixLionMediaRefToVideo(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="PixLionMediaRefToVideo",
-            display_name="🦁 H3 生成条件（吃素材库）",
-            category="🦁 PixLion Vault/H3",
+            display_name="🦁 Vbox 生成条件（吃素材库）",
+            category="🦁 PixLion Vault/Vbox",
             description=(
                 "把「素材库」的内容 + clip/vae/宽高帧数 转换成 MiniMax H3 的正向条件与音视频潜空间。"
                 "素材库选了「图生视频」或「首尾帧」时走内置 MiniMaxH3ImageToVideo（需要 vae）；"
                 "选了「参考生视频」时走内置 MiniMaxH3ReferenceToVideo。"
                 "提示词优先用接进来的 prompt（来自「🦁 提示词」节点），没接就用素材库里内联的那份。"
             ),
-            search_aliases=["h3max", "pixlion_h3max", "ref2v", "i2v", "生成条件", "参考条件", "minimax 参考", "conditioning"],
+            search_aliases=["vbox", "pixlion_vbox", "ref2v", "i2v", "生成条件", "参考条件", "minimax 参考", "conditioning"],
             inputs=[
                 # 纯 socket（force_input），不占 widgets_values 的位置
                 io.String.Input("prompt", optional=True, default="", force_input=True,

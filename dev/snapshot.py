@@ -29,7 +29,7 @@ INCLUDE_FILES = [
     "requirements.txt",
     os.path.join(".workbuddy", "memory", "MEMORY.md"),
 ]
-INCLUDE_DIRS = ["web", "dev", "pixlion_pro_h3"]
+INCLUDE_DIRS = ["web", "dev", "pixlion_vbox"]
 EXCLUDE_DIR_NAMES = {"__pycache__", ".git", "node_modules"}
 
 # 额外带一份工作流副本进来，方便脱离 ComfyUI 目录也能还原现场

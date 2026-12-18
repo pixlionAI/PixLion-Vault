@@ -1,6 +1,6 @@
 # 🦁 PixLion Vault
 
-> 对外品牌名 **PixLion Vault**（安装目录 / Python 包名仍为 `PixLion-Vault`，已并入 H3 主链 + llama 共 20 个，共 27 个节点）。
+> 对外品牌名 **PixLion Vault**（安装目录 / Python 包名仍为 `PixLion-Vault`，已并入 Vbox 主链 + llama 共 20 个，共 27 个节点）。
 
 PixLion Vault 的自定义节点，把「素材管理」「提示词」「条件计算」拆开：
 
@@ -8,13 +8,13 @@ PixLion Vault 的自定义节点，把「素材管理」「提示词」「条件
 |---|---|---|
 | `🦁 素材库（上传 / 裁剪）` | 图片 / 音频 / 视频三分区上传 → 卡片里裁剪时长；顶部切模式 | `素材库`（`PIXLION_MEDIA` 自定义类型） |
 | `🦁 提示词（@素材）` | 大号提示词框，`@` 引用素材，**菜单里带缩略图** | `提示词`（STRING，编译成 `<Picture i>` 等） |
-| `🦁 H3 生成条件（吃素材库）` | 吃 `素材库` + `提示词`，按模式调用内置 `MiniMaxH3ImageToVideo` 或 `MiniMaxH3ReferenceToVideo` | `正向条件` + `音视频潜空间` + `编译提示词` |
+| `🦁 Vbox 生成条件（吃素材库）` | 吃 `素材库` + `提示词`，按模式调用内置 `MiniMaxH3ImageToVideo` 或 `MiniMaxH3ReferenceToVideo` | `正向条件` + `音视频潜空间` + `编译提示词` |
 
 连线是三条（litegraph 不允许成环，所以提示词是「吃素材库、喂生成条件」）：
 
 ```
 🦁 素材库 ─┬──────────────────────────→ media  ┐
-           │                                   ├→ 🦁 H3 生成条件 → 正向条件 / 潜空间
+           │                                   ├→ 🦁 Vbox 生成条件 → 正向条件 / 潜空间
            └→ media  🦁 提示词 → 提示词 (STRING) ┘
 ```
 
@@ -47,7 +47,7 @@ PixLion Vault 的自定义节点，把「素材管理」「提示词」「条件
 | 137 / 139 / 167 / 171 / 172 / 173 `LoadImage` ×7 | 参考图 | 素材库·图片区（最多 9 张；图生模式只认首帧 + 尾帧） |
 | 174 / 193 / 194 `LoadAudio` ×3 | 参考音频 | 素材库·音频区（最多 3 段） |
 | 138 `PrimitiveStringMultiline` | 提示词 | `🦁 提示词` 节点（`@` 菜单带缩略图），接素材库的 `素材库` 输出 |
-| 136 `MiniMaxH3ReferenceToVideo` | 条件计算 | `🦁 H3 生成条件` 节点，两种模式都在内 |
+| 136 `MiniMaxH3ReferenceToVideo` | 条件计算 | `🦁 Vbox 生成条件` 节点，两种模式都在内 |
 
 ---
 
@@ -68,15 +68,15 @@ PixLion-Vault/
     ├── _ui_preview.py           把真实前端 JS 塞进假环境，离线看面板长什么样
     ├── make_workflow_variant.py 生成工作流副本（幂等 + 图结构校验）
     ├── make_e2e_media.py        生成 E2E 用的图 / 带原声视频 / 音频
-    ├── package.py               打安装包到 dist/（只含运行时文件）
+    ├── package.py               打安装包到 ../PixLion-Packages/（只含运行时文件，只留最新版）
     └── snapshot.py              打快照 zip 到 .workbuddy/archive/（含 dev/截图/工作流）
 ```
 
 ### 打包 / 存档
 
 ```bash
-python dev/package.py                  # 安装包 → dist/PixLion-Vault_v<版本>_<日期>.zip
-python dev/_verify_package.py dist/xxx.zip   # 验证安装包能独立 import、节点/路由/前端齐全
+python dev/package.py                  # 安装包 → ../PixLion-Packages/PixLion-Vault_v<版本>.zip（旧版自动归档）
+python dev/_verify_package.py ../PixLion-Packages/xxx.zip   # 验证安装包能独立 import、节点/路由/前端齐全
 python dev/snapshot.py [标签]           # 开发快照 → .workbuddy/archive/
 ```
 
@@ -321,7 +321,7 @@ New-Item -ItemType Junction `
 
 1. 删掉 `136`，以及 `137 / 139 / 167 / 171 / 172 / 173`（LoadImage）、`174 / 193 / 194`（LoadAudio）。
    `138`（`PrimitiveStringMultiline`）一起删掉，提示词改由 `🦁 提示词` 节点写。
-2. 在原 `136` 的位置放 **`🦁 H3 生成条件（吃素材库）`**，接上原来 136 的四条线：
+2. 在原 `136` 的位置放 **`🦁 Vbox 生成条件（吃素材库）`**，接上原来 136 的四条线：
 
    | 目标 | 来源 |
    |---|---|
@@ -495,7 +495,7 @@ python dev/make_workflow_variant.py
 后台起了一个 GPU 空闲的 CPU 实例（端口 8299）做过真机验证：
 
 * `/object_info/PixLionMediaBox`、`/object_info/PixLionPrompt`、`/object_info/PixLionMediaRefToVideo`
-  都正常返回，分类 `🦁 PixLion Vault/素材` / `🦁 PixLion Vault/H3`；生成条件的 `media` / `vae` / `audio_vae` 出现在可选输入里
+  都正常返回，分类 `🦁 PixLion Vault/素材` / `🦁 PixLion Vault/Vbox`；生成条件的 `media` / `vae` / `audio_vae` 出现在可选输入里
 * `/pixlion/media/upload` 真上传 mp4 / wav / png，返回时长、分辨率、有无音轨
 * `/pixlion/media/thumb` 视频抽帧返回 JPEG；`/view?type=input` 预览正常
 * 路径穿越 `../../main.py` 被拦；`.txt` 后缀被拦
